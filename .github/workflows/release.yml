@@ -32,6 +32,37 @@ jobs:
           distribution: 'temurin'
           cache: maven
 
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install Python Pillow
+        run: pip install Pillow
+
+      - name: Generate OS-specific Icons
+        shell: python
+        run: |
+          from PIL import Image
+          import os
+          
+          img_path = 'src/main/resources/images/icon.png'
+          if not os.path.exists(img_path):
+              print(f"Error: {img_path} not found!")
+              exit(1)
+              
+          img = Image.open(img_path)
+          
+          # Convert to RGBA just in case
+          img = img.convert("RGBA")
+          
+          # Save as ICO (Windows)
+          img.save('icon.ico', format='ICO', sizes=[(256, 256), (128, 128), (64, 64), (32, 32), (16, 16)])
+          
+          # Save as ICNS (macOS)
+          img.save('icon.icns', format='ICNS')
+          print("Icons generated successfully!")
+
       - name: Build Fat Jar
         run: mvn clean package -DskipTests
 
@@ -40,26 +71,6 @@ jobs:
         run: |
           mkdir jpackage-input
           cp target/*-fat.jar jpackage-input/app.jar
-
-      - name: Generate Icon (Windows)
-        if: matrix.os == 'windows-latest'
-        run: magick src/main/resources/images/icon.png -define icon:auto-resize=256,128,64,48,32,16 icon.ico
-
-      - name: Generate Icon (macOS)
-        if: matrix.os == 'macos-latest'
-        run: |
-          mkdir MyIcon.iconset
-          sips -z 16 16     src/main/resources/images/icon.png --out MyIcon.iconset/icon_16x16.png
-          sips -z 32 32     src/main/resources/images/icon.png --out MyIcon.iconset/icon_16x16@2x.png
-          sips -z 32 32     src/main/resources/images/icon.png --out MyIcon.iconset/icon_32x32.png
-          sips -z 64 64     src/main/resources/images/icon.png --out MyIcon.iconset/icon_32x32@2x.png
-          sips -z 128 128   src/main/resources/images/icon.png --out MyIcon.iconset/icon_128x128.png
-          sips -z 256 256   src/main/resources/images/icon.png --out MyIcon.iconset/icon_128x128@2x.png
-          sips -z 256 256   src/main/resources/images/icon.png --out MyIcon.iconset/icon_256x256.png
-          sips -z 512 512   src/main/resources/images/icon.png --out MyIcon.iconset/icon_256x256@2x.png
-          sips -z 512 512   src/main/resources/images/icon.png --out MyIcon.iconset/icon_512x512.png
-          sips -z 1024 1024 src/main/resources/images/icon.png --out MyIcon.iconset/icon_512x512@2x.png
-          iconutil -c icns MyIcon.iconset -o icon.icns
 
       - name: Build Installer (Windows)
         if: matrix.os == 'windows-latest'
