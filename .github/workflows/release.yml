@@ -1,0 +1,94 @@
+name: Build Installers and Release
+
+on:
+  push:
+    tags:
+      - 'v*' # Спрацьовуватиме при пуші тегів, наприклад v1.0.0
+  workflow_dispatch: # Дозволяє запускати скрипт вручну з сайту GitHub
+
+jobs:
+  build:
+    name: Build on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+        include:
+          - os: windows-latest
+            ext: msi
+          - os: ubuntu-latest
+            ext: deb
+          - os: macos-latest
+            ext: dmg
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Build Fat Jar
+        run: mvn clean package -DskipTests
+
+      - name: Prepare Input Dir
+        shell: bash
+        run: |
+          mkdir jpackage-input
+          cp target/*-fat.jar jpackage-input/app.jar
+
+      - name: Build Installer (Windows)
+        if: matrix.os == 'windows-latest'
+        run: >
+          jpackage --type msi --name AtelierSystem 
+          --input jpackage-input --main-jar app.jar 
+          --main-class com.mysuperproject.atelier.Launcher 
+          --win-shortcut --win-menu --app-version 1.0.0
+
+      - name: Build Installer (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: >
+          jpackage --type deb --name ateliersystem 
+          --input jpackage-input --main-jar app.jar 
+          --main-class com.mysuperproject.atelier.Launcher 
+          --linux-shortcut --app-version 1.0.0
+
+      - name: Build Installer (macOS)
+        if: matrix.os == 'macos-latest'
+        run: >
+          jpackage --type dmg --name AtelierSystem 
+          --input jpackage-input --main-jar app.jar 
+          --main-class com.mysuperproject.atelier.Launcher 
+          --app-version 1.0.0
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.os }}
+          path: '*.${{ matrix.ext }}'
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    # Створювати реліз тільки якщо це пуш тегу v*
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            artifacts/installer-windows-latest/*.msi
+            artifacts/installer-ubuntu-latest/*.deb
+            artifacts/installer-macos-latest/*.dmg
+          generate_release_notes: true

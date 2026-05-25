@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<VBox prefHeight="700.0" prefWidth="900.0" style="-fx-background-color: -color-bg-default;" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mysuperproject.atelier.view.MainController">
+   <children>
+      <HBox alignment="CENTER_LEFT" spacing="20.0" style="-fx-background-color: -color-bg-inset; -fx-border-color: -color-border-default; -fx-border-width: 0 0 1 0;">
+         <children>
+            <Label style="-fx-text-fill: -color-accent-fg;" text="Atelier Management System">
+               <font>
+                  <Font name="System Bold" size="20.0" />
+               </font>
+            </Label>
+            <Region HBox.hgrow="ALWAYS" />
+            <Button fx:id="btnReset2FA" mnemonicParsing="false" onAction="#onReset2FA" styleClass="warning" text="Переприв'язати 2FA" />
+            <Button mnemonicParsing="false" onAction="#onToggleTheme" styleClass="button-outlined" text="Змінити тему" />
+            <Button fx:id="btnExport" mnemonicParsing="false" onAction="#onExportData" styleClass="accent" text="Експорт в Excel" />
+            <Button mnemonicParsing="false" onAction="#onLogout" styleClass="danger" text="Вийти" />
+         </children>
+         <padding>
+            <Insets bottom="15.0" left="20.0" right="20.0" top="15.0" />
+         </padding>
+      </HBox>
+      <TabPane fx:id="mainTabPane" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS" styleClass="classic">
+        <tabs>
+          
+          <!-- КЛІЄНТИ -->
+          <Tab text="Клієнти">
+               <content>
+                  <HBox spacing="15.0" style="-fx-background-color: -color-bg-default; -fx-padding: 15;">
+                     <children>
+                        <VBox spacing="10.0" HBox.hgrow="ALWAYS">
+                            <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                <Label style="-fx-text-fill: -color-fg-default; -fx-font-weight: bold;" text="Пошук клієнта:" />
+                                <TextField fx:id="clientSearchField" prefWidth="300.0" promptText="Введіть ім'я або прізвище..." />
+                            </HBox>
+                            <TableView fx:id="clientsTable" VBox.vgrow="ALWAYS" styleClass="striped">
+                              <columns>
+                                <TableColumn fx:id="clientIdCol" prefWidth="50.0" text="ID" />
+                                <TableColumn fx:id="clientFirstNameCol" prefWidth="120.0" text="Ім'я" />
+                                <TableColumn fx:id="clientLastNameCol" prefWidth="120.0" text="Прізвище" />
+                                <TableColumn fx:id="clientPhoneCol" prefWidth="120.0" text="Телефон" />
+                                <TableColumn fx:id="clientEmailCol" prefWidth="150.0" text="Email" />
+                              </columns>
+                            </TableView>
+                        </VBox>
+                        
+                        <VBox spacing="15.0" prefWidth="300.0">
+                            <!-- Управління клієнтом -->
+                            <VBox spacing="10.0" style="-fx-background-color: -color-bg-inset; -fx-padding: 15; -fx-background-radius: 8; -fx-border-color: -color-border-default; -fx-border-radius: 8;">
+                               <Label style="-fx-font-weight: bold; -fx-font-size: 16px;" text="Управління клієнтом" />
+                               <Label text="Ім'я:" />
+                               <TextField fx:id="clientFirstNameField" promptText="Ім'я" />
+                               <Label text="Прізвище:" />
+                               <TextField fx:id="clientLastNameField" promptText="Прізвище" />
+                               <Label text="Телефон:" />
+                               <TextField fx:id="clientPhoneField" promptText="Телефон" />
+                               <Label text="Email:" />
+                               <TextField fx:id="clientEmailField" promptText="Email" />
+                               <HBox spacing="10.0">
+                                   <Button mnemonicParsing="false" onAction="#onClientAdd" styleClass="success" text="Додати" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
+                                   <Button mnemonicParsing="false" onAction="#onClientUpdate" styleClass="accent" text="Оновити" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
+                               </HBox>
+                               <Button mnemonicParsing="false" onAction="#onClientDelete" styleClass="danger" text="Видалити" maxWidth="Infinity" />
+                            </VBox>
+                            
+                            <!-- Мірки -->
+                            <VBox spacing="10.0" VBox.vgrow="ALWAYS" style="-fx-background-color: -color-bg-inset; -fx-padding: 15; -fx-background-radius: 8; -fx-border-color: -color-border-default; -fx-border-radius: 8;">
+                                <Label style="-fx-font-weight: bold; -fx-font-size: 16px;" text="Мірки клієнта" />
+                                
+                                <HBox spacing="10.0">
+                                    <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                                        <Label text="Зріст:" />
+                                        <TextField fx:id="measHeightField" promptText="175.5" />
+                                    </VBox>
+                                    <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                                        <Label text="О. грудей:" />
+                                        <TextField fx:id="measChestField" promptText="95.0" />
+                                    </VBox>
+                                </HBox>
+                                
+                                <HBox spacing="10.0">
+                                    <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                                        <Label text="О. талії:" />
+                                        <TextField fx:id="measWaistField" promptText="70.0" />
+                                    </VBox>
+                                    <VBox spacing="5.0" HBox.hgrow="ALWAYS">
+                                        <Label text="О. стегон:" />
+                                        <TextField fx:id="measHipsField" promptText="98.0" />
+                                    </VBox>
+                                </HBox>
+                                
+                                <Label text="Примітки:" />
+                                <TextArea fx:id="measNotesArea" prefRowCount="2" promptText="Особливості..." wrapText="true" VBox.vgrow="ALWAYS" />
+                                
+                                <Button mnemonicParsing="false" onAction="#onSaveMeasurements" styleClass="accent" text="Зберегти мірки" maxWidth="Infinity" />
+                            </VBox>
+                        </VBox>
+                     </children>
+                  </HBox>
+               </content>
+          </Tab>
+
+          <!-- ПРАЦІВНИКИ -->
+          <Tab text="Працівники">
+               <content>
+                  <HBox spacing="15.0" style="-fx-background-color: -color-bg-default; -fx-padding: 15;">
+                     <children>
+                        <TableView fx:id="employeesTable" HBox.hgrow="ALWAYS" styleClass="striped">
+                          <columns>
+                            <TableColumn fx:id="empIdCol" prefWidth="50.0" text="ID" />
+                            <TableColumn fx:id="empFirstNameCol" prefWidth="150.0" text="Ім'я" />
+                            <TableColumn fx:id="empLastNameCol" prefWidth="150.0" text="Прізвище" />
+                            <TableColumn fx:id="emproleCol" prefWidth="150.0" text="Посада" />
+                            <TableColumn fx:id="empPhoneCol" prefWidth="150.0" text="Телефон" />
+                          </columns>
+                        </TableView>
+                        <VBox spacing="10.0" prefWidth="280.0" style="-fx-background-color: -color-bg-inset; -fx-padding: 15; -fx-background-radius: 8; -fx-border-color: -color-border-default; -fx-border-radius: 8;">
+                           <Label style="-fx-font-weight: bold; -fx-font-size: 16px;" text="Управління працівником" />
+                           <Label text="Ім'я:" />
+                           <TextField fx:id="empFirstNameField" promptText="Ім'я" />
+                           <Label text="Прізвище:" />
+                           <TextField fx:id="empLastNameField" promptText="Прізвище" />
+                           <Label text="Посада:" />
+                           <TextField fx:id="emproleField" promptText="Посада" />
+                           <Label text="Телефон:" />
+                           <TextField fx:id="empPhoneField" promptText="Телефон" />
+                           <Region VBox.vgrow="ALWAYS" />
+                           <Label text="* Нові працівники реєструються самостійно через початкове вікно." wrapText="true" style="-fx-text-fill: -color-warning-fg; -fx-font-size: 11px;" />
+                           <Button mnemonicParsing="false" onAction="#onEmpUpdate" styleClass="accent" text="Оновити дані" maxWidth="Infinity" />
+                           <Button mnemonicParsing="false" onAction="#onEmpDelete" styleClass="danger" text="Видалити" maxWidth="Infinity" />
+                        </VBox>
+                     </children>
+                  </HBox>
+               </content>
+          </Tab>
+
+          <!-- МАТЕРІАЛИ -->
+          <Tab text="Матеріали">
+               <content>
+                  <HBox spacing="15.0" style="-fx-background-color: -color-bg-default; -fx-padding: 15;">
+                     <children>
+                        <TableView fx:id="materialsTable" HBox.hgrow="ALWAYS" styleClass="striped">
+                          <columns>
+                            <TableColumn fx:id="matIdCol" prefWidth="50.0" text="ID" />
+                            <TableColumn fx:id="matNameCol" prefWidth="250.0" text="Назва" />
+                            <TableColumn fx:id="matUnitCol" prefWidth="100.0" text="Одиниця" />
+                            <TableColumn fx:id="matPriceCol" prefWidth="100.0" text="Ціна" />
+                            <TableColumn fx:id="matQtyCol" prefWidth="100.0" text="Кількість на складі" />
+                          </columns>
+                        </TableView>
+                        <VBox spacing="10.0" prefWidth="280.0" style="-fx-background-color: -color-bg-inset; -fx-padding: 15; -fx-background-radius: 8; -fx-border-color: -color-border-default; -fx-border-radius: 8;">
+                           <Label style="-fx-font-weight: bold; -fx-font-size: 16px;" text="Управління матеріалом" />
+                           <Label text="Назва матеріалу:" />
+                           <TextField fx:id="matNameField" promptText="Назва матеріалу" />
+                           <Label text="Одиниця виміру:" />
+                           <TextField fx:id="matUnitField" promptText="Одиниця виміру (м, шт...)" />
+                           <Label text="Ціна за одиницю:" />
+                           <TextField fx:id="matPriceField" promptText="Ціна за одиницю" />
+                           <Label text="Кількість на складі:" />
+                           <TextField fx:id="matQtyField" promptText="Наприклад: 15.5" />
+                           <Region VBox.vgrow="ALWAYS" />
+                           <HBox spacing="10.0">
+                               <Button mnemonicParsing="false" onAction="#onMatAdd" styleClass="success" text="Додати" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
+                               <Button mnemonicParsing="false" onAction="#onMatUpdate" styleClass="accent" text="Оновити" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
+                           </HBox>
+                           <Button mnemonicParsing="false" onAction="#onMatDelete" styleClass="danger" text="Видалити" maxWidth="Infinity" />
+                        </VBox>
+                     </children>
+                  </HBox>
+               </content>
+          </Tab>
+
+          <!-- ПОСЛУГИ -->
+          <Tab text="Послуги">
+               <content>
+                  <HBox spacing="15.0" style="-fx-background-color: -color-bg-default; -fx-padding: 15;">
+                     <children>
+                        <TableView fx:id="servicesTable" HBox.hgrow="ALWAYS" styleClass="striped">
+                          <columns>
+                            <TableColumn fx:id="srvIdCol" prefWidth="50.0" text="ID" />
+                            <TableColumn fx:id="srvNameCol" prefWidth="200.0" text="Назва послуги" />
+                            <TableColumn fx:id="srvDescCol" prefWidth="300.0" text="Опис" />
+                            <TableColumn fx:id="srvPriceCol" prefWidth="150.0" text="Базова ціна" />
+                          </columns>
+                        </TableView>
+                        <VBox spacing="10.0" prefWidth="280.0" style="-fx-background-color: -color-bg-inset; -fx-padding: 15; -fx-background-radius: 8; -fx-border-color: -color-border-default; -fx-border-radius: 8;">
+                           <Label style="-fx-font-weight: bold; -fx-font-size: 16px;" text="Управління послугою" />
+                           <Label text="Назва:" />
+                           <TextField fx:id="srvNameField" promptText="Назва послуги" />
+                           <Label text="Опис:" />
+                           <TextArea fx:id="srvDescField" prefRowCount="3" promptText="Детальний опис..." wrapText="true" />
+                           <Label text="Базова ціна:" />
+                           <TextField fx:id="srvPriceField" promptText="Ціна" />
+                           <Region VBox.vgrow="ALWAYS" />
+                           <HBox spacing="10.0">
+                               <Button mnemonicParsing="false" onAction="#onSrvAdd" styleClass="success" text="Додати" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
+                               <Button mnemonicParsing="false" onAction="#onSrvUpdate" styleClass="accent" text="Оновити" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
+                           </HBox>
+                           <Button mnemonicParsing="false" onAction="#onSrvDelete" styleClass="danger" text="Видалити" maxWidth="Infinity" />
+                        </VBox>
+                     </children>
+                  </HBox>
+               </content>
+          </Tab>
+
+          <!-- ЗАМОВЛЕННЯ -->
+          <Tab text="Замовлення">
+               <content>
+                  <HBox spacing="15.0" style="-fx-background-color: -color-bg-default; -fx-padding: 15;">
+                     <children>
+                        <TableView fx:id="ordersTable" HBox.hgrow="ALWAYS" styleClass="striped">
+                          <columns>
+                            <TableColumn fx:id="ordIdCol" prefWidth="50.0" text="ID" />
+                            <TableColumn fx:id="ordClientCol" prefWidth="100.0" text="ID Клієнта" />
+                            <TableColumn fx:id="ordEmpCol" prefWidth="100.0" text="ID Працівника" />
+                            <TableColumn fx:id="ordDateCol" prefWidth="150.0" text="Дата" />
+                            <TableColumn fx:id="ordStatusCol" prefWidth="150.0" text="Статус" />
+                            <TableColumn fx:id="ordTotalCol" prefWidth="150.0" text="Загальна сума" />
+                          </columns>
+                        </TableView>
+                        
+                        <ScrollPane fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" style="-fx-background: transparent; -fx-background-color: transparent;" prefWidth="320.0" minWidth="320.0">
+                            <content>
+                                <VBox spacing="15.0" prefWidth="300.0" style="-fx-padding: 0 5 5 0;">
+                                    <!-- Основні дані замовлення -->
+                                    <VBox spacing="10.0" style="-fx-background-color: -color-bg-inset; -fx-padding: 15; -fx-background-radius: 8; -fx-border-color: -color-border-default; -fx-border-radius: 8;">
+                                        <Label style="-fx-font-weight: bold; -fx-font-size: 16px;" text="Дані замовлення" />
+                                        <Label text="Клієнт:" />
+                                        <ComboBox fx:id="ordClientComboBox" promptText="Оберіть клієнта..." maxWidth="Infinity" />
+                                        <Label text="Майстер:" />
+                                        <ComboBox fx:id="ordEmpComboBox" promptText="Оберіть майстра..." maxWidth="Infinity" />
+                                        <Label text="Статус:" />
+                                        <ComboBox fx:id="ordStatusComboBox" promptText="Статус" maxWidth="Infinity" />
+                                        <Label text="Основна послуга:" />
+                                        <ComboBox fx:id="ordServiceComboBox" promptText="Оберіть послугу..." maxWidth="Infinity" onAction="#calculateOrderTotal" />
+                                    </VBox>
+                                    
+                                    <!-- Матеріали -->
+                                    <VBox spacing="10.0" VBox.vgrow="ALWAYS" style="-fx-background-color: -color-bg-inset; -fx-padding: 15; -fx-background-radius: 8; -fx-border-color: -color-border-default; -fx-border-radius: 8;">
+                                        <Label style="-fx-font-weight: bold; -fx-font-size: 16px;" text="Матеріали" />
+                                        
+                                        <Label text="Виберіть матеріал:" />
+                                        <ComboBox fx:id="matUsageComboBox" maxWidth="Infinity" promptText="Виберіть зі складу..." />
+                                        
+                                        <Label text="Кількість (шт/м):" />
+                                        <TextField fx:id="matUsageQtyField" promptText="Наприклад: 2.5" />
+                                        
+                                        <Button mnemonicParsing="false" onAction="#onAddTempMaterialUsage" styleClass="success" text="Додати матеріал в список" maxWidth="Infinity" />
+                                        
+                                        <Label style="-fx-font-weight: bold;" text="Список матеріалів:" />
+                                        <ListView fx:id="matUsageListView" minHeight="120.0" prefHeight="120.0" VBox.vgrow="ALWAYS" />
+                                        <Button mnemonicParsing="false" onAction="#onRemoveTempMaterialUsage" styleClass="danger" text="Видалити вибраний" maxWidth="Infinity" />
+                                    </VBox>
+                                    
+                                    <!-- Підсумок та дії -->
+                                    <VBox spacing="10.0" style="-fx-background-color: -color-bg-inset; -fx-padding: 15; -fx-background-radius: 8; -fx-border-color: -color-border-default; -fx-border-radius: 8;">
+                                        <Label fx:id="ordTotalLabel" style="-fx-font-weight: bold; -fx-font-size: 18px; -fx-text-fill: -color-success-fg;" text="Сума: 0.00 грн" />
+                                        <HBox spacing="10.0">
+                                            <Button mnemonicParsing="false" onAction="#onOrdAdd" styleClass="success" text="Створити" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
+                                            <Button mnemonicParsing="false" onAction="#onOrdUpdate" styleClass="accent" text="Оновити" HBox.hgrow="ALWAYS" maxWidth="Infinity" />
+                                        </HBox>
+                                        <Button mnemonicParsing="false" onAction="#onOrdDelete" styleClass="danger" text="Видалити замовлення" maxWidth="Infinity" />
+                                        <Button mnemonicParsing="false" onAction="#clearOrdFields" text="Очистити форму" maxWidth="Infinity" />
+                                    </VBox>
+                                </VBox>
+                            </content>
+                        </ScrollPane>
+                     </children>
+                  </HBox>
+               </content>
+          </Tab>
+
+          <!-- АНАЛІТИКА -->
+          <Tab text="Аналітика">
+               <content>
+                  <VBox spacing="20.0" alignment="CENTER" style="-fx-background-color: -color-bg-default;">
+                     <children>
+                        <Label style="-fx-font-size: 18px; -fx-font-weight: bold;" text="Статистика замовлень за статусами" />
+                        <javafx.scene.chart.PieChart fx:id="ordersPieChart" VBox.vgrow="ALWAYS" />
+                        <HBox alignment="CENTER" spacing="20.0">
+                            <Button mnemonicParsing="false" onAction="#onRefreshAnalytics" styleClass="accent" text="Оновити графік" />
+                        </HBox>
+                     </children>
+                     <padding><Insets bottom="20.0" left="20.0" right="20.0" top="20.0" /></padding>
+                  </VBox>
+               </content>
+          </Tab>
+
+        </tabs>
+      </TabPane>
+   </children>
+</VBox>

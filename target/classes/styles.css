@@ -1,0 +1,72 @@
+/* MODERN ATELIER THEME - ATLANTA FX COMPATIBLE */
+
+.root {
+    -fx-font-family: 'Inter', 'Segoe UI', sans-serif;
+    -fx-font-size: 14px;
+}
+
+/* TabPane */
+.tab-pane .tab-header-area .tab-header-background {
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 2);
+}
+.tab-pane .tab {
+    -fx-padding: 10 20;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+.tab-pane .tab:selected {
+    -fx-border-color: transparent transparent -color-accent-emphasis transparent;
+    -fx-border-width: 0 0 3 0;
+}
+.tab-pane .tab:hover {
+    -fx-text-fill: -color-accent-emphasis;
+}
+
+/* Buttons */
+.button {
+    -fx-font-weight: bold;
+    -fx-padding: 8 20;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.15), 5, 0, 0, 2);
+}
+.button:hover {
+    -fx-translate-y: -2px;
+}
+.button:pressed {
+    -fx-translate-y: 1px;
+    -fx-effect: none;
+}
+
+/* Tables */
+.table-view {
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 3);
+}
+.table-view .column-header {
+    -fx-font-weight: bold;
+    -fx-padding: 12 5;
+}
+.table-row-cell {
+    -fx-cell-size: 40px;
+}
+.table-row-cell:selected {
+    -fx-font-weight: bold;
+}
+
+/* Inputs */
+.text-field, .password-field, .combo-box {
+    -fx-background-radius: 6;
+    -fx-border-radius: 6;
+    -fx-padding: 8 12;
+}
+.text-field:focused, .password-field:focused, .combo-box:focused {
+    -fx-effect: dropshadow(three-pass-box, rgba(0, 120, 215, 0.3), 5, 0, 0, 0);
+}
+
+/* Fancy Panels */
+.vbox, .hbox {
+    -fx-spacing: 15;
+}

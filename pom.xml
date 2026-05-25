@@ -1,0 +1,179 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns="http://maven.apache.org/POM/4.0.0"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <artifactId>atelier-system</artifactId>
+
+  <build>
+    <plugins>
+      <plugin>
+        <artifactId>javafx-maven-plugin</artifactId>
+        <configuration>
+          <mainClass>com.mysuperproject.atelier.AtelierApplication</mainClass>
+        </configuration>
+        <groupId>org.openjfx</groupId>
+        <version>0.0.8</version>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.13.0</version>
+        <configuration>
+          <source>21</source>
+          <target>21</target>
+        </configuration>
+      </plugin>
+      <!-- Spotless Plugin for Code Formatting (Google Style + 4 spaces via AOSP) -->
+      <plugin>
+        <artifactId>spotless-maven-plugin</artifactId>
+        <configuration>
+          <java>
+            <googleJavaFormat>
+              <reflowLongStrings>true</reflowLongStrings>
+              <!-- AOSP style uses 4 spaces instead of standard Google's 2 spaces -->
+              <style>AOSP</style>
+              <version>1.27.0</version>
+            </googleJavaFormat>
+          </java>
+        </configuration>
+        <executions>
+          <execution>
+            <goals>
+              <goal>check</goal>
+            </goals>
+            <phase>verify</phase>
+          </execution>
+        </executions>
+        <groupId>com.diffplug.spotless</groupId>
+        <version>${spotless.version}</version>
+      </plugin>
+
+      <!-- SonarQube Plugin -->
+      <plugin>
+        <artifactId>sonar-maven-plugin</artifactId>
+        <groupId>org.sonarsource.scanner.maven</groupId>
+        <version>${sonar.version}</version>
+      </plugin>
+
+      <!-- Maven Shade Plugin for Fat JAR -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-shade-plugin</artifactId>
+        <version>3.5.1</version>
+        <executions>
+          <execution>
+            <phase>package</phase>
+            <goals>
+              <goal>shade</goal>
+            </goals>
+            <configuration>
+              <transformers>
+                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                  <mainClass>com.mysuperproject.atelier.Launcher</mainClass>
+                </transformer>
+              </transformers>
+              <filters>
+                <filter>
+                  <artifact>*:*</artifact>
+                  <excludes>
+                    <exclude>META-INF/*.SF</exclude>
+                    <exclude>META-INF/*.DSA</exclude>
+                    <exclude>META-INF/*.RSA</exclude>
+                  </excludes>
+                </filter>
+              </filters>
+              <shadedArtifactAttached>true</shadedArtifactAttached>
+              <shadedClassifierName>fat</shadedClassifierName>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+  <dependencies>
+    <!-- Database Driver (SQLite) -->
+    <dependency>
+      <artifactId>sqlite-jdbc</artifactId>
+      <groupId>org.xerial</groupId>
+      <version>3.45.3.0</version>
+    </dependency>
+
+
+
+    <!-- Простий логер, щоб прибрати попередження SLF4J -->
+    <dependency>
+      <artifactId>slf4j-simple</artifactId>
+      <groupId>org.slf4j</groupId>
+      <version>1.7.36</version>
+    </dependency>
+    <dependency>
+      <artifactId>junit-jupiter</artifactId>
+      <groupId>org.junit.jupiter</groupId>
+      <scope>test</scope>
+      <version>5.10.2</version>
+    </dependency>
+    <!-- H2 Database for Integration Tests -->
+    <dependency>
+      <artifactId>h2</artifactId>
+      <groupId>com.h2database</groupId>
+      <scope>test</scope>
+      <version>2.2.224</version>
+    </dependency>
+
+    <!-- Java Mail API for sending real emails -->
+    <dependency>
+      <artifactId>javax.mail</artifactId>
+      <groupId>com.sun.mail</groupId>
+      <version>1.6.2</version>
+    </dependency>
+
+    <!-- JavaFX -->
+    <dependency>
+      <artifactId>javafx-controls</artifactId>
+      <groupId>org.openjfx</groupId>
+      <version>22.0.1</version>
+    </dependency>
+    <dependency>
+      <artifactId>javafx-fxml</artifactId>
+      <groupId>org.openjfx</groupId>
+      <version>22.0.1</version>
+    </dependency>
+    <dependency>
+      <artifactId>atlantafx-base</artifactId>
+      <groupId>io.github.mkpaz</groupId>
+      <version>2.0.0</version>
+    </dependency>
+    <dependency>
+      <artifactId>ikonli-javafx</artifactId>
+      <groupId>org.kordamp.ikonli</groupId>
+      <version>12.4.0</version>
+    </dependency>
+    <dependency>
+      <artifactId>ikonli-boxicons-pack</artifactId>
+      <groupId>org.kordamp.ikonli</groupId>
+      <version>12.4.0</version>
+    </dependency>
+    <!-- Google Authenticator (TOTP) -->
+    <dependency>
+        <groupId>com.warrenstrange</groupId>
+        <artifactId>googleauth</artifactId>
+        <version>1.5.0</version>
+    </dependency>
+  </dependencies>
+  <groupId>com.mysuperproject</groupId>
+
+  <modelVersion>4.0.0</modelVersion>
+
+  <properties>
+    <flyway.version>10.11.0</flyway.version>
+    <lombok.version>1.18.36</lombok.version>
+    <maven.compiler.source>21</maven.compiler.source>
+    <maven.compiler.target>21</maven.compiler.target>
+    <postgresql.version>42.7.3</postgresql.version>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <sonar.version>3.11.0.3922</sonar.version>
+    <spotless.version>2.43.0</spotless.version>
+  </properties>
+
+  <version>1.0-SNAPSHOT</version>
+</project>

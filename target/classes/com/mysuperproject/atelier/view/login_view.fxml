@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<StackPane prefHeight="500.0" prefWidth="450.0" style="-fx-background-color: -color-bg-default;" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.mysuperproject.atelier.view.LoginController">
+    <children>
+        <VBox alignment="CENTER" spacing="20.0" maxWidth="420.0" maxHeight="450.0" style="-fx-background-color: -color-bg-inset; -fx-padding: 40; -fx-background-radius: 12; -fx-border-color: -color-border-default; -fx-border-radius: 12; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.1), 10, 0, 0, 5);">
+            <HBox alignment="TOP_RIGHT">
+                <children>
+                    <Button mnemonicParsing="false" onAction="#onToggleTheme" styleClass="button-outlined" text="Змінити тему" />
+                </children>
+            </HBox>
+
+            <Label style="-fx-text-fill: -color-accent-fg;" text="Atelier Management">
+                <font>
+                    <Font name="System Bold" size="24.0" />
+                </font>
+            </Label>
+            <Label style="-fx-text-fill: -color-fg-muted;" text="Увійдіть у систему" />
+
+            <!-- Основна форма -->
+            <VBox fx:id="loginFormBox" spacing="15.0" VBox.vgrow="ALWAYS">
+                <VBox spacing="5.0">
+                    <Label style="-fx-text-fill: -color-fg-default; -fx-font-weight: bold;" text="Email" />
+                    <TextField fx:id="emailField" promptText="admin@atelier.com" styleClass="large" />
+                </VBox>
+                
+                <VBox fx:id="passwordBox" spacing="5.0">
+                    <Label style="-fx-text-fill: -color-fg-default; -fx-font-weight: bold;" text="Пароль" />
+                    <PasswordField fx:id="passwordField" promptText="Ваш пароль" styleClass="large" />
+                </VBox>
+                
+                <VBox fx:id="mfaBox" spacing="5.0" visible="false" managed="false">
+                    <Label fx:id="mfaInstructionLabel" style="-fx-text-fill: -color-accent-fg; -fx-font-weight: bold;" text="Код Google Authenticator" />
+                    <TextField fx:id="mfaCodeField" promptText="000000" styleClass="large" alignment="CENTER" />
+                </VBox>
+
+                <Label fx:id="errorLabel" style="-fx-text-fill: -color-danger-fg; -fx-font-size: 13px;" wrapText="true" alignment="CENTER" maxWidth="Infinity" minHeight="-Infinity" />
+                
+                <Button fx:id="loginButton" defaultButton="true" maxWidth="Infinity" mnemonicParsing="false" onAction="#onLogin" styleClass="accent" text="Увійти" prefHeight="40.0">
+                    <font>
+                        <Font name="System Bold" size="14.0" />
+                    </font>
+                </Button>
+            </VBox>
+
+            <!-- Додаткові дії -->
+            <VBox spacing="10.0" alignment="CENTER">
+                <Separator />
+                <Button fx:id="registerButton" maxWidth="Infinity" mnemonicParsing="false" onAction="#onGoToRegister" styleClass="flat" text="Створити новий акаунт" />
+                <Button maxWidth="Infinity" mnemonicParsing="false" onAction="#onGoToClientPortal" styleClass="button-outlined" text="Портал клієнта" />
+            </VBox>
+        </VBox>
+    </children>
+</StackPane>
