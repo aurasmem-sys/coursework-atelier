@@ -22,7 +22,7 @@ public class SceneManager {
             javafx.scene.image.Image icon = new javafx.scene.image.Image(SceneManager.class.getResourceAsStream("/images/icon.png"));
             primaryStage.getIcons().add(icon);
         } catch (Exception e) {
-            System.err.println("РќРµ РІРґР°Р»РѕСЃСЏ Р·Р°РІР°РЅС‚Р°Р¶РёС‚Рё С–РєРѕРЅРєСѓ: " + e.getMessage());
+            System.err.println("Не вдалося завантажити іконку: " + e.getMessage());
         }
     }
 
@@ -47,20 +47,20 @@ public class SceneManager {
 
     public static void switchScene(String fxmlPath, String title, int width, int height) {
         try {
-            // Р—Р°РІР°РЅС‚Р°Р¶СѓС”РјРѕ СЂРѕР·РјС–С‚РєСѓ РµРєСЂР°РЅСѓ Р· FXML С„Р°Р№Р»Сѓ
+            // Завантажуємо розмітку екрану з FXML файлу
             FXMLLoader fxmlLoader = new FXMLLoader(SceneManager.class.getResource(fxmlPath));
             Parent root = fxmlLoader.load();
             
             primaryStage.setTitle(title);
             
             if (primaryStage.getScene() == null) {
-                // РЇРєС‰Рѕ С†Рµ СЃР°РјРёР№ РїРµСЂС€РёР№ Р·Р°РїСѓСЃРє - СЃС‚РІРѕСЂСЋС”РјРѕ РЅРѕРІСѓ СЃС†РµРЅСѓ С– СЂРѕР·С‚СЏРіСѓС”РјРѕ РЅР° РІРµСЃСЊ РµРєСЂР°РЅ
+                // Якщо це самий перший запуск - створюємо нову сцену і розтягуємо на весь екран
                 Scene scene = new Scene(root);
                 scene.getStylesheets().add(SceneManager.class.getResource("/styles.css").toExternalForm());
                 primaryStage.setScene(scene);
                 primaryStage.setMaximized(true);
             } else {
-                // РЇРєС‰Рѕ РІС–РєРЅРѕ РІР¶Рµ С”, РїСЂРѕСЃС‚Рѕ РјС–РЅСЏС”РјРѕ "РЅР°С‡РёРЅРєСѓ" (root), С‰РѕР± РІС–РєРЅРѕ РЅРµ РјРѕСЂРіР°Р»Рѕ С– РЅРµ Р·Р±РёРІР°РІСЃСЏ СЂРѕР·РјС–СЂ
+                // Якщо вікно вже є, просто міняємо "начинку" (root), щоб вікно не моргало і не збивався розмір
                 primaryStage.getScene().setRoot(root);
                 if (!primaryStage.getScene().getStylesheets().contains(SceneManager.class.getResource("/styles.css").toExternalForm())) {
                     primaryStage.getScene().getStylesheets().add(SceneManager.class.getResource("/styles.css").toExternalForm());
@@ -72,7 +72,7 @@ public class SceneManager {
             }
         } catch (Exception e) {
             e.printStackTrace();
-            throw new RuntimeException("РџРѕРјРёР»РєР° Р·Р°РІР°РЅС‚Р°Р¶РµРЅРЅСЏ РµРєСЂР°РЅСѓ: " + e.getMessage(), e);
+            throw new RuntimeException("Помилка завантаження екрану: " + e.getMessage(), e);
         }
     }
 }

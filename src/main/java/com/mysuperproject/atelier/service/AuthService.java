@@ -34,7 +34,7 @@ public class AuthService {
         String hashedPassword = passwordHasher.hash(rawPassword);
         user.setPassword(hashedPassword);
         if (user.getRole() == null) {
-            user.setRole("RECEPTIONIST"); // Р”РµС„РѕР»С‚РЅР° СЂРѕР»СЊ РґР»СЏ РЅРѕРІРёС…
+            user.setRole("RECEPTIONIST"); // Дефолтна роль для нових
         }
 
         User savedUser = userRepository.save(user);
@@ -42,16 +42,16 @@ public class AuthService {
         String verificationCode = String.format("%06d", new Random().nextInt(999999));
         
         String htmlBody = "<div style=\"font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 10px; background-color: #f9f9f9;\">"
-                + "<h2 style=\"color: #2c3e50; text-align: center;\">Р’С–С‚Р°С”РјРѕ Сѓ СЃРёСЃС‚РµРјС– Atelier! вњ‚пёЏ</h2>"
-                + "<p style=\"font-size: 16px; color: #555;\">РЁР°РЅРѕРІРЅРёР№(Р°) <b>" + user.getFirstName() + "</b>,</p>"
-                + "<p style=\"font-size: 16px; color: #555;\">Р’Р°С€ Р°РєР°СѓРЅС‚ СѓСЃРїС–С€РЅРѕ СЃС‚РІРѕСЂРµРЅРѕ. Р”Р»СЏ Р·Р°РІРµСЂС€РµРЅРЅСЏ СЂРµС”СЃС‚СЂР°С†С–С— С‚Р° РїС–РґС‚РІРµСЂРґР¶РµРЅРЅСЏ РµР»РµРєС‚СЂРѕРЅРЅРѕС— РїРѕС€С‚Рё, Р±СѓРґСЊ Р»Р°СЃРєР°, РІРёРєРѕСЂРёСЃС‚РѕРІСѓР№С‚Рµ РЅР°СЃС‚СѓРїРЅРёР№ РєРѕРґ:</p>"
+                + "<h2 style=\"color: #2c3e50; text-align: center;\">Вітаємо у системі Atelier! ✂️</h2>"
+                + "<p style=\"font-size: 16px; color: #555;\">Шановний(а) <b>" + user.getFirstName() + "</b>,</p>"
+                + "<p style=\"font-size: 16px; color: #555;\">Ваш акаунт успішно створено. Для завершення реєстрації та підтвердження електронної пошти, будь ласка, використовуйте наступний код:</p>"
                 + "<div style=\"background-color: #0078D7; color: #ffffff; padding: 15px; text-align: center; font-size: 24px; font-weight: bold; border-radius: 8px; margin: 20px 0; letter-spacing: 2px;\">"
                 + verificationCode
                 + "</div>"
-                + "<p style=\"font-size: 14px; color: #888; text-align: center;\">РЇРєС‰Рѕ РІРё РЅРµ СЂРµС”СЃС‚СЂСѓРІР°Р»РёСЃСЏ Сѓ РЅР°С€С–Р№ СЃРёСЃС‚РµРјС–, РїСЂРѕСЃС‚Рѕ РїСЂРѕС–РіРЅРѕСЂСѓР№С‚Рµ С†РµР№ Р»РёСЃС‚.</p>"
+                + "<p style=\"font-size: 14px; color: #888; text-align: center;\">Якщо ви не реєструвалися у нашій системі, просто проігноруйте цей лист.</p>"
                 + "</div>";
         
-        emailSender.sendEmail(savedUser.getEmail(), "РџС–РґС‚РІРµСЂРґР¶РµРЅРЅСЏ СЂРµС”СЃС‚СЂР°С†С–С— - Atelier", htmlBody);
+        emailSender.sendEmail(savedUser.getEmail(), "Підтвердження реєстрації - Atelier", htmlBody);
         return verificationCode;
     }
 

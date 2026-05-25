@@ -13,7 +13,7 @@ public class DbConfig {
     public static String getDbUrl() {
         if (dbUrl != null) return dbUrl;
 
-        // Р—Р±РµСЂС–РіР°С”РјРѕ Р‘Р” РІ РїР°РїС†С– РєРѕСЂРёСЃС‚СѓРІР°С‡Р°, С‰РѕР± С–РЅСЃС‚Р°Р»СЏС‚РѕСЂ РјР°РІ С‚СѓРґРё РґРѕСЃС‚СѓРї РЅР° Р·Р°РїРёСЃ
+        // Зберігаємо БД в папці користувача, щоб інсталятор мав туди доступ на запис
         String userHome = System.getProperty("user.home");
         Path appDir = Paths.get(userHome, ".atelier_system");
         File dbFile = new File(appDir.toFile(), "atelier.db");
@@ -23,14 +23,14 @@ public class DbConfig {
                 appDir.toFile().mkdirs();
             }
 
-            // РЇРєС‰Рѕ Р‘Р” РЅРµ С–СЃРЅСѓС” (РїРµСЂС€РёР№ Р·Р°РїСѓСЃРє), РєРѕРїС–СЋС”РјРѕ Р·Р°РїРѕРІРЅРµРЅСѓ Р‘Р” Р· СЂРµСЃСѓСЂСЃС–РІ
+            // Якщо БД не існує (перший запуск), копіюємо заповнену БД з ресурсів
             if (!dbFile.exists()) {
                 try (InputStream is = DbConfig.class.getResourceAsStream("/db/atelier.db")) {
                     if (is != null) {
                         Files.copy(is, dbFile.toPath(), StandardCopyOption.REPLACE_EXISTING);
-                        System.out.println("Р‘Р°Р·Сѓ РґР°РЅРёС… СѓСЃРїС–С€РЅРѕ СЃРєРѕРїС–Р№РѕРІР°РЅРѕ Сѓ: " + dbFile.getAbsolutePath());
+                        System.out.println("Базу даних успішно скопійовано у: " + dbFile.getAbsolutePath());
                     } else {
-                        System.err.println("РџРѕРјРёР»РєР°: РЅРµ Р·РЅР°Р№РґРµРЅРѕ С€Р°Р±Р»РѕРЅРЅСѓ Р±Р°Р·Сѓ РґР°РЅРёС… Сѓ СЂРµСЃСѓСЂСЃР°С…!");
+                        System.err.println("Помилка: не знайдено шаблонну базу даних у ресурсах!");
                     }
                 }
             }
@@ -38,7 +38,9 @@ public class DbConfig {
             e.printStackTrace();
         }
 
-        dbUrl = "jdbc:sqlite:" + dbFile.getAbsolutePath();
+        // Fix Windows paths for SQLite JDBC
+        String pathStr = dbFile.getAbsolutePath().replace("\\", "/");
+        dbUrl = "jdbc:sqlite:" + pathStr;
         return dbUrl;
     }
 }

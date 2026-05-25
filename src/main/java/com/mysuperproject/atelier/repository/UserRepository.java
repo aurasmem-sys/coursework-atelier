@@ -13,7 +13,7 @@ import java.util.Optional;
 
 public class UserRepository implements Dao<Integer, User> {
 
-  private final String dbUrl = com.mysuperproject.atelier.util.DbConfig.getDbUrl();
+  private final String dbUrl = "jdbc:sqlite:atelier.db";
 
   @Override
   public boolean delete(Integer id) {

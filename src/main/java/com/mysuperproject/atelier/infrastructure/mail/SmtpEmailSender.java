@@ -12,7 +12,7 @@ import javax.mail.internet.MimeMessage;
 
 public class SmtpEmailSender implements EmailSender {
 
-  // Р”Р»СЏ СЂРµР°Р»СЊРЅРѕС— СЂРѕР·СЃРёР»РєРё РІРєР°Р¶С–С‚СЊ РІР°С€ email С‚Р° App Password (РїР°СЂРѕР»СЊ РґРѕРґР°С‚РєСѓ)
+  // Для реальної розсилки вкажіть ваш email та App Password (пароль додатку)
   private final String username = "slavaborsak67@gmail.com";
   private final String password = "habq qyhn msci ulyq";
 
@@ -40,11 +40,11 @@ public class SmtpEmailSender implements EmailSender {
 
       Transport.send(message);
 
-      System.out.println("Р›РёСЃС‚ СѓСЃРїС–С€РЅРѕ РІС–РґРїСЂР°РІР»РµРЅРѕ РЅР° " + to);
+      System.out.println("Лист успішно відправлено на " + to);
 
     } catch (MessagingException e) {
       e.printStackTrace();
-      System.err.println("РџРѕРјРёР»РєР° РІС–РґРїСЂР°РІР»РµРЅРЅСЏ Р»РёСЃС‚Р°: " + e.getMessage());
+      System.err.println("Помилка відправлення листа: " + e.getMessage());
     }
   }
 }

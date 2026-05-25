@@ -47,12 +47,12 @@ public class RegisterController {
         String pwd = passwordField.getText();
 
         if (fname == null || fname.isEmpty() || lname == null || lname.isEmpty() || email == null || email.isEmpty() || pwd == null || pwd.isEmpty()) {
-            errorLabel.setText("РЈСЃС– РїРѕР»СЏ С” РѕР±РѕРІ'СЏР·РєРѕРІРёРјРё!");
+            errorLabel.setText("Усі поля є обов'язковими!");
             return;
         }
         
         if (!email.matches("^[A-Za-z0-9+_.-]+@(.+)$")) {
-            errorLabel.setText("РќРµРІС–СЂРЅРёР№ С„РѕСЂРјР°С‚ email.");
+            errorLabel.setText("Невірний формат email.");
             return;
         }
 
@@ -64,7 +64,7 @@ public class RegisterController {
                 .build();
 
         registerButton.setDisable(true);
-        registerButton.setText("Р’С–РґРїСЂР°РІРєР° Р»РёСЃС‚Р°...");
+        registerButton.setText("Відправка листа...");
 
         Task<String> registerTask = new Task<>() {
             @Override
@@ -86,7 +86,7 @@ public class RegisterController {
         registerTask.setOnFailed(e -> {
             errorLabel.setText(registerTask.getException().getMessage());
             registerButton.setDisable(false);
-            registerButton.setText("Р—Р°СЂРµС”СЃС‚СЂСѓРІР°С‚РёСЃСЏ");
+            registerButton.setText("Зареєструватися");
         });
 
         new Thread(registerTask).start();
@@ -96,15 +96,15 @@ public class RegisterController {
     public void onVerify() {
         String inputCode = codeField.getText();
         if (authService.verifyEmail(pendingUser.getEmail(), inputCode, actualCode)) {
-            SceneManager.switchScene("/com/mysuperproject/atelier/view/login_view.fxml", "Р’С…С–Рґ РІ СЃРёСЃС‚РµРјСѓ", 400, 600);
+            SceneManager.switchScene("/com/mysuperproject/atelier/view/login_view.fxml", "Вхід в систему", 400, 600);
         } else {
-            errorLabel.setText("РќРµРІС–СЂРЅРёР№ РєРѕРґ!");
+            errorLabel.setText("Невірний код!");
         }
     }
 
     @FXML
     public void onBack() {
-        SceneManager.switchScene("/com/mysuperproject/atelier/view/login_view.fxml", "Р’С…С–Рґ РІ СЃРёСЃС‚РµРјСѓ", 400, 600);
+        SceneManager.switchScene("/com/mysuperproject/atelier/view/login_view.fxml", "Вхід в систему", 400, 600);
     }
     
     @FXML

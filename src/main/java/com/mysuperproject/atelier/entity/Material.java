@@ -44,6 +44,6 @@ public class Material {
 
     @Override
     public String toString() {
-        return materialName + " (Р—Р°Р»РёС€РѕРє: " + stockQuantity + " " + unit + ")";
+        return materialName + " (Залишок: " + stockQuantity + " " + unit + ")";
     }
 }

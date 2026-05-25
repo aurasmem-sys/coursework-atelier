@@ -39,7 +39,7 @@ public class Order {
     public String getNotes() { return notes; }
     public void setNotes(String notes) { this.notes = notes; }
 
-    // Р”Р»СЏ СЃСѓРјС–СЃРЅРѕСЃС‚С– Р·С– СЃС‚Р°СЂРёРј РєРѕРґРѕРј:
+    // Для сумісності зі старим кодом:
     public Integer getEmployeeId() { return assignedMasterId; }
     public void setEmployeeId(Integer employeeId) { this.assignedMasterId = employeeId; }
 

@@ -39,7 +39,7 @@ public class MainController {
   @FXML
   private TabPane mainTabPane;
 
-  // РљР»С–С”РЅС‚Рё
+  // Клієнти
   @FXML
   private TableView<Client> clientsTable;
   @FXML
@@ -57,7 +57,7 @@ public class MainController {
   @FXML
   private TextField clientSearchField;
 
-  // РњС–СЂРєРё
+  // Мірки
   @FXML
   private TextField measHeightField, measChestField, measWaistField, measHipsField;
   @FXML
@@ -66,7 +66,7 @@ public class MainController {
   private MeasurementSetRepository measRepo = new MeasurementSetRepository();
   private MeasurementSet currentMeasSet;
 
-  // РџСЂР°С†С–РІРЅРёРєРё
+  // Працівники
   @FXML
   private TableView<User> employeesTable;
   @FXML
@@ -76,7 +76,7 @@ public class MainController {
   @FXML
   private TextField empFirstNameField, empLastNameField, emproleField, empPhoneField;
 
-  // РњР°С‚РµСЂС–Р°Р»Рё
+  // Матеріали
   @FXML
   private TableView<Material> materialsTable;
   @FXML
@@ -93,7 +93,7 @@ public class MainController {
   @FXML
   private javafx.scene.control.Button btnExport;
 
-  // РџРѕСЃР»СѓРіРё
+  // Послуги
   @FXML
   private TableView<Service> servicesTable;
   @FXML
@@ -107,7 +107,7 @@ public class MainController {
   @FXML
   private javafx.scene.control.TextArea srvDescField;
 
-  // Р—Р°РјРѕРІР»РµРЅРЅСЏ
+  // Замовлення
   @FXML
   private TableView<Order> ordersTable;
   @FXML
@@ -133,7 +133,7 @@ public class MainController {
   @FXML
   private ComboBox<String> ordStatusComboBox;
 
-  // РЎРїРёСЃР°РЅРЅСЏ РјР°С‚РµСЂС–Р°Р»С–РІ
+  // Списання матеріалів
   @FXML
   private javafx.scene.control.ComboBox<Material> matUsageComboBox;
   @FXML
@@ -143,7 +143,7 @@ public class MainController {
 
   private MaterialUsageRepository matUsageRepo = new MaterialUsageRepository();
 
-  // РђРЅР°Р»С–С‚РёРєР°
+  // Аналітика
   @FXML
   private PieChart ordersPieChart;
 
@@ -177,15 +177,15 @@ public class MainController {
     }
     try {
       java.util.Map<String, Long> statusCounts = ordRepo.findAll().stream()
-          .collect(Collectors.groupingBy(o -> o.getStatus() == null ? "РќР•Р’Р†Р”РћРњРћ" : o.getStatus(),
+          .collect(Collectors.groupingBy(o -> o.getStatus() == null ? "НЕВІДОМО" : o.getStatus(),
               Collectors.counting()));
 
       java.util.Map<String, String> statusMap = new java.util.HashMap<>();
-      statusMap.put("NEW", "РќРћР’РР™");
-      statusMap.put("IN_PROGRESS", "Р’ РџР РћР¦Р•РЎР†");
-      statusMap.put("FITTING", "РџР РРњР†Р РљРђ");
-      statusMap.put("READY", "Р“РћРўРћР’Рћ");
-      statusMap.put("DELIVERED", "Р’РР”РђРќРћ");
+      statusMap.put("NEW", "НОВИЙ");
+      statusMap.put("IN_PROGRESS", "В ПРОЦЕСІ");
+      statusMap.put("FITTING", "ПРИМІРКА");
+      statusMap.put("READY", "ГОТОВО");
+      statusMap.put("DELIVERED", "ВИДАНО");
 
       ObservableList<PieChart.Data> pieChartData = FXCollections.observableArrayList();
       for (java.util.Map.Entry<String, Long> entry : statusCounts.entrySet()) {
@@ -195,7 +195,7 @@ public class MainController {
       }
       ordersPieChart.setData(pieChartData);
     } catch (Exception e) {
-      System.err.println("РџРѕРјРёР»РєР° РѕРЅРѕРІР»РµРЅРЅСЏ Р°РЅР°Р»С–С‚РёРєРё: " + e.getMessage());
+      System.err.println("Помилка оновлення аналітики: " + e.getMessage());
     }
   }
 
@@ -212,11 +212,11 @@ public class MainController {
         }
       }
       if ("MASTER".equals(role)) {
-        mainTabPane.getTabs().removeIf(t -> !t.getText().equals("Р—Р°РјРѕРІР»РµРЅРЅСЏ"));
+        mainTabPane.getTabs().removeIf(t -> !t.getText().equals("Замовлення"));
       } else if ("RECEPTIONIST".equals(role)) {
         mainTabPane.getTabs().removeIf(
-            t -> t.getText().equals("РџСЂР°С†С–РІРЅРёРєРё") || t.getText().equals("РџРѕСЃР»СѓРіРё") || t.getText()
-                .equals("РђРЅР°Р»С–С‚РёРєР°"));
+            t -> t.getText().equals("Працівники") || t.getText().equals("Послуги") || t.getText()
+                .equals("Аналітика"));
       }
     }
   }
@@ -240,7 +240,7 @@ public class MainController {
       }
     });
 
-    // Р”РѕРґР°С”РјРѕ Р»С–СЃРµРЅРµСЂ РґР»СЏ РїРѕС€СѓРєСѓ
+    // Додаємо лісенер для пошуку
     if (clientSearchField != null) {
       clientSearchField.textProperty().addListener((obs, oldVal, newVal) -> {
         filterClients(newVal);
@@ -254,14 +254,14 @@ public class MainController {
   }
 
   private void filterClients(String query) {
-    // РЇРєС‰Рѕ РїРѕР»Рµ РїРѕС€СѓРєСѓ РїСѓСЃС‚Рµ - РїРѕРєР°Р·СѓС”РјРѕ РІСЃС–С…
+    // Якщо поле пошуку пусте - показуємо всіх
     if (query == null || query.trim().isEmpty()) {
       refreshClients();
       return;
     }
     String lowerCaseQuery = query.toLowerCase();
 
-    // РЁСѓРєР°С”РјРѕ РїРѕ С–РјРµРЅС– Р°Р±Рѕ РїСЂС–Р·РІРёС‰Сѓ (Р±РµР· СѓСЂР°С…СѓРІР°РЅРЅСЏ СЂРµРіС–СЃС‚СЂСѓ)
+    // Шукаємо по імені або прізвищу (без урахування регістру)
     List<Client> filtered = clientRepo.findAll().stream()
         .filter(c -> c.getFirstName().toLowerCase().contains(lowerCaseQuery) ||
             c.getLastName().toLowerCase().contains(lowerCaseQuery))
@@ -292,28 +292,28 @@ public class MainController {
 
   private void showError(String msg) {
     Alert a = new Alert(Alert.AlertType.ERROR);
-    a.setTitle("РџРѕРјРёР»РєР° РІР°Р»С–РґР°С†С–С—");
+    a.setTitle("Помилка валідації");
     a.setHeaderText(null);
     a.setContentText(msg);
     a.show();
   }
 
   private boolean validateClientData(String fName, String lName, String phone, String email) {
-    if (fName == null || !fName.matches("^[A-Za-zРђ-РЇР°-СЏР†С–Р‡С—Р„С”ТђТ‘\\s\\-']{2,}$")) {
-      showError("Р†Рј'СЏ РїРѕРІРёРЅРЅРѕ РјС–СЃС‚РёС‚Рё Р»РёС€Рµ Р»С–С‚РµСЂРё С‚Р° Р±СѓС‚Рё РЅРµ РєРѕСЂРѕС‚С€РёРј Р·Р° 2 СЃРёРјРІРѕР»Рё!");
+    if (fName == null || !fName.matches("^[A-Za-zА-Яа-яІіЇїЄєҐґ\\s\\-']{2,}$")) {
+      showError("Ім'я повинно містити лише літери та бути не коротшим за 2 символи!");
       return false;
     }
-    if (lName == null || !lName.matches("^[A-Za-zРђ-РЇР°-СЏР†С–Р‡С—Р„С”ТђТ‘\\s\\-']{2,}$")) {
-      showError("РџСЂС–Р·РІРёС‰Рµ РїРѕРІРёРЅРЅРѕ РјС–СЃС‚РёС‚Рё Р»РёС€Рµ Р»С–С‚РµСЂРё С‚Р° Р±СѓС‚Рё РЅРµ РєРѕСЂРѕС‚С€РёРј Р·Р° 2 СЃРёРјРІРѕР»Рё!");
+    if (lName == null || !lName.matches("^[A-Za-zА-Яа-яІіЇїЄєҐґ\\s\\-']{2,}$")) {
+      showError("Прізвище повинно містити лише літери та бути не коротшим за 2 символи!");
       return false;
     }
     if (phone == null || !phone.matches("^\\+?\\d{10,15}$")) {
-      showError("РќРµРІС–СЂРЅРёР№ С„РѕСЂРјР°С‚ С‚РµР»РµС„РѕРЅСѓ! РћС‡С–РєСѓС”С‚СЊСЃСЏ РІС–Рґ 10 РґРѕ 15 С†РёС„СЂ.");
+      showError("Невірний формат телефону! Очікується від 10 до 15 цифр.");
       return false;
     }
     if (email != null && !email.isEmpty() && !email.matches(
         "^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$")) {
-      showError("РќРµРІС–СЂРЅРёР№ С„РѕСЂРјР°С‚ email! (РїСЂРёРєР»Р°Рґ: name@gmail.com)");
+      showError("Невірний формат email! (приклад: name@gmail.com)");
       return false;
     }
     return true;
@@ -323,7 +323,7 @@ public class MainController {
   public void onSaveMeasurements() {
     Client c = clientsTable.getSelectionModel().getSelectedItem();
     if (c == null) {
-      Alert a = new Alert(Alert.AlertType.WARNING, "Р’РёР±РµСЂС–С‚СЊ РєР»С–С”РЅС‚Р° Р· С‚Р°Р±Р»РёС†С–");
+      Alert a = new Alert(Alert.AlertType.WARNING, "Виберіть клієнта з таблиці");
       a.show();
       return;
     }
@@ -331,7 +331,7 @@ public class MainController {
     try {
       if (measHeightField.getText().isEmpty()) {
         throw new IllegalArgumentException(
-            "РџРѕР»Рµ 'Р—СЂС–СЃС‚' С” РѕР±РѕРІ'СЏР·РєРѕРІРёРј! Р‘СѓРґСЊ Р»Р°СЃРєР°, РІРІРµРґС–С‚СЊ Р·СЂС–СЃС‚ РєР»С–С”РЅС‚Р°.");
+            "Поле 'Зріст' є обов'язковим! Будь ласка, введіть зріст клієнта.");
       }
       BigDecimal h = new BigDecimal(measHeightField.getText());
       BigDecimal ch =
@@ -359,11 +359,11 @@ public class MainController {
             .build();
         measRepo.save(currentMeasSet);
       }
-      Alert a = new Alert(Alert.AlertType.INFORMATION, "РњС–СЂРєРё СѓСЃРїС–С€РЅРѕ Р·Р±РµСЂРµР¶РµРЅРѕ!");
+      Alert a = new Alert(Alert.AlertType.INFORMATION, "Мірки успішно збережено!");
       a.setHeaderText(null);
       a.show();
     } catch (Exception e) {
-      Alert a = new Alert(Alert.AlertType.ERROR, "РџРѕРјРёР»РєР° РІРІРѕРґСѓ: РїРµСЂРµРІС–СЂС‚Рµ С‡РёСЃР»Р°");
+      Alert a = new Alert(Alert.AlertType.ERROR, "Помилка вводу: перевірте числа");
       a.show();
     }
   }
@@ -380,7 +380,7 @@ public class MainController {
     }
 
     if (clientList.stream().anyMatch(c -> c.getPhoneNumber().equals(phone))) {
-      showError("РљР»С–С”РЅС‚ Р· С‚Р°РєРёРј РЅРѕРјРµСЂРѕРј С‚РµР»РµС„РѕРЅСѓ РІР¶Рµ С–СЃРЅСѓС”! Р’РёРєРѕСЂРёСЃС‚РѕРІСѓР№С‚Рµ РєРЅРѕРїРєСѓ 'РћРЅРѕРІРёС‚Рё'.");
+      showError("Клієнт з таким номером телефону вже існує! Використовуйте кнопку 'Оновити'.");
       return;
     }
 
@@ -412,7 +412,7 @@ public class MainController {
       clientRepo.update(c);
       refreshClients();
     } else {
-      showError("РћР±РµСЂС–С‚СЊ РєР»С–С”РЅС‚Р° Р· С‚Р°Р±Р»РёС†С–!");
+      showError("Оберіть клієнта з таблиці!");
     }
   }
 
@@ -457,21 +457,21 @@ public class MainController {
   }
 
   private boolean validateEmpData(String fName, String lName, String role, String email) {
-    if (fName == null || !fName.matches("^[A-Za-zРђ-РЇР°-СЏР†С–Р‡С—Р„С”ТђТ‘\\s\\-']{2,}$")) {
-      showError("Р†Рј'СЏ РїРѕРІРёРЅРЅРѕ РјС–СЃС‚РёС‚Рё Р»РёС€Рµ Р»С–С‚РµСЂРё С‚Р° Р±СѓС‚Рё РЅРµ РєРѕСЂРѕС‚С€РёРј Р·Р° 2 СЃРёРјРІРѕР»Рё!");
+    if (fName == null || !fName.matches("^[A-Za-zА-Яа-яІіЇїЄєҐґ\\s\\-']{2,}$")) {
+      showError("Ім'я повинно містити лише літери та бути не коротшим за 2 символи!");
       return false;
     }
-    if (lName == null || !lName.matches("^[A-Za-zРђ-РЇР°-СЏР†С–Р‡С—Р„С”ТђТ‘\\s\\-']{2,}$")) {
-      showError("РџСЂС–Р·РІРёС‰Рµ РїРѕРІРёРЅРЅРѕ РјС–СЃС‚РёС‚Рё Р»РёС€Рµ Р»С–С‚РµСЂРё С‚Р° Р±СѓС‚Рё РЅРµ РєРѕСЂРѕС‚С€РёРј Р·Р° 2 СЃРёРјРІРѕР»Рё!");
+    if (lName == null || !lName.matches("^[A-Za-zА-Яа-яІіЇїЄєҐґ\\s\\-']{2,}$")) {
+      showError("Прізвище повинно містити лише літери та бути не коротшим за 2 символи!");
       return false;
     }
     if (role == null || !(role.equals("ADMIN") || role.equals("MASTER") || role.equals(
         "RECEPTIONIST"))) {
-      showError("РџРѕСЃР°РґР° РїРѕРІРёРЅРЅР° Р±СѓС‚Рё РѕРґРЅС–С”СЋ Р·: ADMIN, MASTER, RECEPTIONIST!");
+      showError("Посада повинна бути однією з: ADMIN, MASTER, RECEPTIONIST!");
       return false;
     }
     if (email == null || !email.matches("^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$")) {
-      showError("РќРµРІС–СЂРЅРёР№ С„РѕСЂРјР°С‚ email!");
+      showError("Невірний формат email!");
       return false;
     }
     return true;
@@ -489,7 +489,7 @@ public class MainController {
     }
 
     if (userList.stream().anyMatch(u -> u.getEmail().equalsIgnoreCase(email))) {
-      showError("РџСЂР°С†С–РІРЅРёРє Р· С‚Р°РєРёРј email РІР¶Рµ С–СЃРЅСѓС”! Р’РёРєРѕСЂРёСЃС‚РѕРІСѓР№С‚Рµ РєРЅРѕРїРєСѓ 'РћРЅРѕРІРёС‚Рё'.");
+      showError("Працівник з таким email вже існує! Використовуйте кнопку 'Оновити'.");
       return;
     }
 
@@ -521,7 +521,7 @@ public class MainController {
       userRepo.update(e);
       refreshEmployees();
     } else {
-      showError("РћР±РµСЂС–С‚СЊ СЃРїС–РІСЂРѕР±С–С‚РЅРёРєР° Р· С‚Р°Р±Р»РёС†С–!");
+      showError("Оберіть співробітника з таблиці!");
     }
   }
 
@@ -570,17 +570,17 @@ public class MainController {
     try {
       if (matNameField.getText().isEmpty() || matUnitField.getText().isEmpty()
           || matPriceField.getText().isEmpty() || matQtyField.getText().isEmpty()) {
-        throw new IllegalArgumentException("Р—Р°РїРѕРІРЅС–С‚СЊ РІСЃС– РїРѕР»СЏ РґР»СЏ РјР°С‚РµСЂС–Р°Р»Сѓ!");
+        throw new IllegalArgumentException("Заповніть всі поля для матеріалу!");
       }
       String matName = matNameField.getText();
       if (matList.stream().anyMatch(m -> m.getMaterialName().equalsIgnoreCase(matName))) {
         throw new IllegalArgumentException(
-            "РњР°С‚РµСЂС–Р°Р» Р· С‚Р°РєРѕСЋ РЅР°Р·РІРѕСЋ РІР¶Рµ С–СЃРЅСѓС”! Р’РёРєРѕСЂРёСЃС‚РѕРІСѓР№С‚Рµ РєРЅРѕРїРєСѓ 'РћРЅРѕРІРёС‚Рё'.");
+            "Матеріал з такою назвою вже існує! Використовуйте кнопку 'Оновити'.");
       }
       BigDecimal price = new BigDecimal(matPriceField.getText());
       BigDecimal qty = new BigDecimal(matQtyField.getText());
       if (price.compareTo(BigDecimal.ZERO) < 0 || qty.compareTo(BigDecimal.ZERO) < 0) {
-        throw new IllegalArgumentException("Р¦С–РЅР° С‚Р° РєС–Р»СЊРєС–СЃС‚СЊ РЅРµ РјРѕР¶СѓС‚СЊ Р±СѓС‚Рё РІС–Рґ'С”РјРЅРёРјРё!");
+        throw new IllegalArgumentException("Ціна та кількість не можуть бути від'ємними!");
       }
       Material m = Material.builder().materialName(matNameField.getText())
           .unit(matUnitField.getText())
@@ -591,7 +591,7 @@ public class MainController {
       refreshMaterials();
       clearMatFields();
     } catch (NumberFormatException e) {
-      showError("Р¦С–РЅР° С‚Р° РєС–Р»СЊРєС–СЃС‚СЊ РјР°СЋС‚СЊ Р±СѓС‚Рё С‡РёСЃР»Р°РјРё (РЅР°РїСЂРёРєР»Р°Рґ, 150.50)");
+      showError("Ціна та кількість мають бути числами (наприклад, 150.50)");
     } catch (Exception e) {
       showError(e.getMessage());
     }
@@ -604,12 +604,12 @@ public class MainController {
       try {
         if (matNameField.getText().isEmpty() || matUnitField.getText().isEmpty()
             || matPriceField.getText().isEmpty() || matQtyField.getText().isEmpty()) {
-          throw new IllegalArgumentException("Р—Р°РїРѕРІРЅС–С‚СЊ РІСЃС– РїРѕР»СЏ РґР»СЏ РјР°С‚РµСЂС–Р°Р»Сѓ!");
+          throw new IllegalArgumentException("Заповніть всі поля для матеріалу!");
         }
         BigDecimal price = new BigDecimal(matPriceField.getText());
         BigDecimal qty = new BigDecimal(matQtyField.getText());
         if (price.compareTo(BigDecimal.ZERO) < 0 || qty.compareTo(BigDecimal.ZERO) < 0) {
-          throw new IllegalArgumentException("Р¦С–РЅР° С‚Р° РєС–Р»СЊРєС–СЃС‚СЊ РЅРµ РјРѕР¶СѓС‚СЊ Р±СѓС‚Рё РІС–Рґ'С”РјРЅРёРјРё!");
+          throw new IllegalArgumentException("Ціна та кількість не можуть бути від'ємними!");
         }
         m.setMaterialName(matNameField.getText());
         m.setUnit(matUnitField.getText());
@@ -618,12 +618,12 @@ public class MainController {
         matRepo.update(m);
         refreshMaterials();
       } catch (NumberFormatException e) {
-        showError("Р¦С–РЅР° С‚Р° РєС–Р»СЊРєС–СЃС‚СЊ РјР°СЋС‚СЊ Р±СѓС‚Рё С‡РёСЃР»Р°РјРё.");
+        showError("Ціна та кількість мають бути числами.");
       } catch (Exception e) {
         showError(e.getMessage());
       }
     } else {
-      showError("Р’РёР±РµСЂС–С‚СЊ РјР°С‚РµСЂС–Р°Р» Р· С‚Р°Р±Р»РёС†С–!");
+      showError("Виберіть матеріал з таблиці!");
     }
   }
 
@@ -668,16 +668,16 @@ public class MainController {
   public void onSrvAdd() {
     try {
       if (srvNameField.getText().isEmpty() || srvPriceField.getText().isEmpty()) {
-        throw new IllegalArgumentException("Р—Р°РїРѕРІРЅС–С‚СЊ РЅР°Р·РІСѓ С‚Р° С†С–РЅСѓ РїРѕСЃР»СѓРіРё!");
+        throw new IllegalArgumentException("Заповніть назву та ціну послуги!");
       }
       String sName = srvNameField.getText();
       if (srvList.stream().anyMatch(s -> s.getServiceName().equalsIgnoreCase(sName))) {
         throw new IllegalArgumentException(
-            "РџРѕСЃР»СѓРіР° Р· С‚Р°РєРѕСЋ РЅР°Р·РІРѕСЋ РІР¶Рµ С–СЃРЅСѓС”! Р’РёРєРѕСЂРёСЃС‚РѕРІСѓР№С‚Рµ РєРЅРѕРїРєСѓ 'РћРЅРѕРІРёС‚Рё'.");
+            "Послуга з такою назвою вже існує! Використовуйте кнопку 'Оновити'.");
       }
       BigDecimal price = new BigDecimal(srvPriceField.getText());
       if (price.compareTo(BigDecimal.ZERO) < 0) {
-        throw new IllegalArgumentException("Р¦С–РЅР° РЅРµ РјРѕР¶Рµ Р±СѓС‚Рё РІС–Рґ'С”РјРЅРѕСЋ!");
+        throw new IllegalArgumentException("Ціна не може бути від'ємною!");
       }
 
       Service s = Service.builder().serviceName(sName)
@@ -687,7 +687,7 @@ public class MainController {
       refreshServices();
       clearSrvFields();
     } catch (NumberFormatException e) {
-      showError("Р¦С–РЅР° РјР°С” Р±СѓС‚Рё С‡РёСЃР»РѕРј!");
+      showError("Ціна має бути числом!");
     } catch (Exception e) {
       showError(e.getMessage());
     }
@@ -699,11 +699,11 @@ public class MainController {
     if (s != null) {
       try {
         if (srvNameField.getText().isEmpty() || srvPriceField.getText().isEmpty()) {
-          throw new IllegalArgumentException("Р—Р°РїРѕРІРЅС–С‚СЊ РЅР°Р·РІСѓ С‚Р° С†С–РЅСѓ РїРѕСЃР»СѓРіРё!");
+          throw new IllegalArgumentException("Заповніть назву та ціну послуги!");
         }
         BigDecimal price = new BigDecimal(srvPriceField.getText());
         if (price.compareTo(BigDecimal.ZERO) < 0) {
-          throw new IllegalArgumentException("Р¦С–РЅР° РЅРµ РјРѕР¶Рµ Р±СѓС‚Рё РІС–Рґ'С”РјРЅРѕСЋ!");
+          throw new IllegalArgumentException("Ціна не може бути від'ємною!");
         }
 
         s.setServiceName(srvNameField.getText());
@@ -712,12 +712,12 @@ public class MainController {
         srvRepo.update(s);
         refreshServices();
       } catch (NumberFormatException e) {
-        showError("Р¦С–РЅР° РјР°С” Р±СѓС‚Рё С‡РёСЃР»РѕРј!");
+        showError("Ціна має бути числом!");
       } catch (Exception e) {
         showError(e.getMessage());
       }
     } else {
-      showError("Р’РёР±РµСЂС–С‚СЊ РїРѕСЃР»СѓРіСѓ Р· С‚Р°Р±Р»РёС†С–!");
+      showError("Виберіть послугу з таблиці!");
     }
   }
 
@@ -763,7 +763,7 @@ public class MainController {
     ordServiceComboBox.setConverter(new javafx.util.StringConverter<Service>() {
       @Override
       public String toString(Service s) {
-        return s == null ? "" : s.getServiceName() + " (" + s.getBasePrice() + " РіСЂРЅ)";
+        return s == null ? "" : s.getServiceName() + " (" + s.getBasePrice() + " грн)";
       }
 
       @Override
@@ -786,11 +786,11 @@ public class MainController {
     });
 
     java.util.Map<String, String> statusMap = new java.util.HashMap<>();
-    statusMap.put("NEW", "РќРћР’РР™");
-    statusMap.put("IN_PROGRESS", "Р’ РџР РћР¦Р•РЎР†");
-    statusMap.put("FITTING", "РџР РРњР†Р РљРђ");
-    statusMap.put("READY", "Р“РћРўРћР’Рћ");
-    statusMap.put("DELIVERED", "Р’РР”РђРќРћ");
+    statusMap.put("NEW", "НОВИЙ");
+    statusMap.put("IN_PROGRESS", "В ПРОЦЕСІ");
+    statusMap.put("FITTING", "ПРИМІРКА");
+    statusMap.put("READY", "ГОТОВО");
+    statusMap.put("DELIVERED", "ВИДАНО");
 
     ordStatusComboBox.setItems(
         FXCollections.observableArrayList("NEW", "IN_PROGRESS", "FITTING", "READY", "DELIVERED"));
@@ -831,7 +831,7 @@ public class MainController {
       }
     });
 
-    // Р—Р°РїРѕРІРЅРµРЅРЅСЏ ComboBox РјР°С‚РµСЂС–Р°Р»Р°РјРё
+    // Заповнення ComboBox матеріалами
     matUsageComboBox.setItems(matList);
   }
 
@@ -868,24 +868,24 @@ public class MainController {
         total = total.add(matCost);
       }
     }
-    ordTotalLabel.setText("РЎСѓРјР°: " + total.toString() + " РіСЂРЅ");
+    ordTotalLabel.setText("Сума: " + total.toString() + " грн");
   }
 
   @FXML
   public void onAddTempMaterialUsage() {
     Material m = matUsageComboBox.getSelectionModel().getSelectedItem();
     if (m == null) {
-      showError("Р’РёР±РµСЂС–С‚СЊ РјР°С‚РµСЂС–Р°Р»");
+      showError("Виберіть матеріал");
       return;
     }
     try {
       BigDecimal qty = new BigDecimal(matUsageQtyField.getText());
       if (qty.compareTo(BigDecimal.ZERO) <= 0) {
-        showError("РљС–Р»СЊРєС–СЃС‚СЊ РїРѕРІРёРЅРЅР° Р±СѓС‚Рё Р±С–Р»СЊС€Рµ РЅСѓР»СЏ!");
+        showError("Кількість повинна бути більше нуля!");
         return;
       }
       if (m.getStockQuantity().compareTo(qty) < 0) {
-        showError("РќРµРґРѕСЃС‚Р°С‚РЅСЊРѕ РјР°С‚РµСЂС–Р°Р»Сѓ РЅР° СЃРєР»Р°РґС–! Р—Р°Р»РёС€РѕРє: " + m.getStockQuantity());
+        showError("Недостатньо матеріалу на складі! Залишок: " + m.getStockQuantity());
         return;
       }
 
@@ -896,7 +896,7 @@ public class MainController {
 
       tempMaterialUsages.add(mu);
 
-      // Р’С–РґРЅС–РјР°С”РјРѕ РІС–Рґ СЃРєР»Р°РґСѓ С‚РёРјС‡Р°СЃРѕРІРѕ РІ РїР°Рј'СЏС‚С– РїСЂРѕРіСЂР°РјРё (С„С–РєСЃСѓС”С‚СЊСЃСЏ РІ Р‘Р” РїСЂРё Р·Р±РµСЂРµР¶РµРЅРЅС– Р·Р°РјРѕРІР»РµРЅРЅСЏ)
+      // Віднімаємо від складу тимчасово в пам'яті програми (фіксується в БД при збереженні замовлення)
       m.setStockQuantity(m.getStockQuantity().subtract(qty));
       matRepo.update(m);
       refreshMaterials();
@@ -905,7 +905,7 @@ public class MainController {
       calculateOrderTotal();
       matUsageQtyField.clear();
     } catch (Exception e) {
-      showError("РќРµРєРѕСЂРµРєС‚РЅР° РєС–Р»СЊРєС–СЃС‚СЊ");
+      showError("Некоректна кількість");
     }
   }
 
@@ -915,7 +915,7 @@ public class MainController {
     if (idx >= 0 && idx < tempMaterialUsages.size()) {
       MaterialUsage mu = tempMaterialUsages.remove(idx);
 
-      // РџРѕРІРµСЂС‚Р°С”РјРѕ РЅР° СЃРєР»Р°Рґ
+      // Повертаємо на склад
       Material m = matList.stream().filter(mat -> mat.getId().equals(mu.getMaterialId()))
           .findFirst().orElse(null);
       if (m != null) {
@@ -926,7 +926,7 @@ public class MainController {
       renderMatUsageListView();
       calculateOrderTotal();
     } else {
-      showError("Р’РёР±РµСЂС–С‚СЊ РјР°С‚РµСЂС–Р°Р» Р·С– СЃРїРёСЃРєСѓ РґР»СЏ РІРёРґР°Р»РµРЅРЅСЏ!");
+      showError("Виберіть матеріал зі списку для видалення!");
     }
   }
 
@@ -941,7 +941,7 @@ public class MainController {
     try {
       if (ordClientComboBox.getValue() == null || ordEmpComboBox.getValue() == null
           || ordServiceComboBox.getValue() == null) {
-        throw new IllegalArgumentException("Р‘СѓРґСЊ Р»Р°СЃРєР°, РѕР±РµСЂС–С‚СЊ РєР»С–С”РЅС‚Р°, РјР°Р№СЃС‚СЂР° С‚Р° РїРѕСЃР»СѓРіСѓ!");
+        throw new IllegalArgumentException("Будь ласка, оберіть клієнта, майстра та послугу!");
       }
 
       int clientId = ordClientComboBox.getValue().getId();
@@ -959,7 +959,7 @@ public class MainController {
 
       if (isDuplicate) {
         throw new IllegalArgumentException(
-            "РўР°РєРµ Р·Р°РјРѕРІР»РµРЅРЅСЏ РІР¶Рµ С–СЃРЅСѓС”! РЇРєС‰Рѕ РІРё С…РѕС‡РµС‚Рµ Р·РјС–РЅРёС‚Рё Р№РѕРіРѕ РґР°РЅС–, СЃРєРѕСЂРёСЃС‚Р°Р№С‚РµСЃСЊ РєРЅРѕРїРєРѕСЋ 'РћРЅРѕРІРёС‚Рё'.");
+            "Таке замовлення вже існує! Якщо ви хочете змінити його дані, скористайтесь кнопкою 'Оновити'.");
       }
 
       Order o = Order.builder().clientId(clientId)
@@ -967,10 +967,10 @@ public class MainController {
           .status(status).totalPrice(price)
           .build();
 
-      // Р—Р±РµСЂС–РіР°С”РјРѕ Р·Р°РјРѕРІР»РµРЅРЅСЏ
+      // Зберігаємо замовлення
       o = ordRepo.save(o);
 
-      // Р—Р±РµСЂС–РіР°С”РјРѕ РїРѕСЃР»СѓРіСѓ
+      // Зберігаємо послугу
       ordItemRepo.save(OrderItem.builder()
           .orderId(o.getId())
           .serviceId(ordServiceComboBox.getValue().getId())
@@ -978,7 +978,7 @@ public class MainController {
           .price(ordServiceComboBox.getValue().getBasePrice())
           .build());
 
-      // Р—Р±РµСЂС–РіР°С”РјРѕ РјР°С‚РµСЂС–Р°Р»Рё
+      // Зберігаємо матеріали
       for (MaterialUsage mu : tempMaterialUsages) {
         mu.setOrderId(o.getId());
         matUsageRepo.save(mu);
@@ -986,7 +986,7 @@ public class MainController {
 
       refreshOrders();
       clearOrdFields();
-      new Alert(Alert.AlertType.INFORMATION, "Р—Р°РјРѕРІР»РµРЅРЅСЏ СѓСЃРїС–С€РЅРѕ СЃС‚РІРѕСЂРµРЅРѕ!").show();
+      new Alert(Alert.AlertType.INFORMATION, "Замовлення успішно створено!").show();
     } catch (Exception e) {
       showError(e.getMessage());
     }
@@ -999,15 +999,15 @@ public class MainController {
       try {
         if (ordClientComboBox.getValue() == null || ordEmpComboBox.getValue() == null
             || ordServiceComboBox.getValue() == null) {
-          throw new IllegalArgumentException("Р‘СѓРґСЊ Р»Р°СЃРєР°, РѕР±РµСЂС–С‚СЊ РєР»С–С”РЅС‚Р°, РјР°Р№СЃС‚СЂР° С‚Р° РїРѕСЃР»СѓРіСѓ!");
+          throw new IllegalArgumentException("Будь ласка, оберіть клієнта, майстра та послугу!");
         }
         String newStatus =
             ordStatusComboBox.getValue() != null ? ordStatusComboBox.getValue() : o.getStatus();
         if (!"NEW".equals(newStatus)) {
           if (tempMaterialUsages.isEmpty()) {
             throw new IllegalArgumentException(
-                "Р©РѕР± РїРµСЂРµРІРµСЃС‚Рё Р·Р°РјРѕРІР»РµРЅРЅСЏ РІ СЂРѕР±РѕС‚Сѓ (СЃС‚Р°С‚СѓСЃ '" + newStatus
-                    + "'), РїРѕС‚СЂС–Р±РЅРѕ РѕР±РѕРІ'СЏР·РєРѕРІРѕ СЃРїРёСЃР°С‚Рё С…РѕС‡Р° Р± РѕРґРёРЅ РјР°С‚РµСЂС–Р°Р»!");
+                "Щоб перевести замовлення в роботу (статус '" + newStatus
+                    + "'), потрібно обов'язково списати хоча б один матеріал!");
           }
         }
 
@@ -1020,7 +1020,7 @@ public class MainController {
 
         ordRepo.update(o);
 
-        // РћРЅРѕРІР»СЋС”РјРѕ РїРѕСЃР»СѓРіСѓ
+        // Оновлюємо послугу
         ordItemRepo.deleteByOrderId(o.getId());
         ordItemRepo.save(OrderItem.builder()
             .orderId(o.getId())
@@ -1029,7 +1029,7 @@ public class MainController {
             .price(ordServiceComboBox.getValue().getBasePrice())
             .build());
 
-        // РћРЅРѕРІР»СЋС”РјРѕ РјР°С‚РµСЂС–Р°Р»Рё (С‚С– С‰Рѕ РІР¶Рµ С”, РјРё РЅРµ РїРѕРІРµСЂС‚Р°Р»Рё РЅР° СЃРєР»Р°Рґ Сѓ Р‘Р”, С‚РѕРјСѓ СЃРїРѕС‡Р°С‚РєСѓ РїРѕРІРµСЂРЅРµРјРѕ С–СЃРЅСѓСЋС‡С–, Р° РїРѕС‚С–Рј Р·Р±РµСЂРµР¶РµРјРѕ РЅРѕРІС–)
+        // Оновлюємо матеріали (ті що вже є, ми не повертали на склад у БД, тому спочатку повернемо існуючі, а потім збережемо нові)
         matUsageRepo.deleteByOrderId(o.getId());
         
         for (MaterialUsage mu : tempMaterialUsages) {
@@ -1038,12 +1038,12 @@ public class MainController {
         }
 
         refreshOrders();
-        new Alert(Alert.AlertType.INFORMATION, "Р—Р°РјРѕРІР»РµРЅРЅСЏ СѓСЃРїС–С€РЅРѕ РѕРЅРѕРІР»РµРЅРѕ!").show();
+        new Alert(Alert.AlertType.INFORMATION, "Замовлення успішно оновлено!").show();
       } catch (Exception e) {
         showError(e.getMessage());
       }
     } else {
-      showError("РЎРїРѕС‡Р°С‚РєСѓ РІРёР±РµСЂС–С‚СЊ Р·Р°РјРѕРІР»РµРЅРЅСЏ Р· С‚Р°Р±Р»РёС†С–!");
+      showError("Спочатку виберіть замовлення з таблиці!");
     }
   }
 
@@ -1051,7 +1051,7 @@ public class MainController {
   public void onOrdDelete() {
     Order o = ordersTable.getSelectionModel().getSelectedItem();
     if (o != null) {
-      // РџРѕРІРµСЂС‚Р°С”РјРѕ РјР°С‚РµСЂС–Р°Р»Рё РЅР° СЃРєР»Р°Рґ
+      // Повертаємо матеріали на склад
       List<MaterialUsage> usages = matUsageRepo.findByOrderId(o.getId());
       for (MaterialUsage mu : usages) {
         Material m = matList.stream().filter(mat -> mat.getId().equals(mu.getMaterialId()))
@@ -1082,13 +1082,13 @@ public class MainController {
 
   @FXML
   public void onExportData() {
-    java.util.List<String> choices = java.util.Arrays.asList("РљР»С–С”РЅС‚Рё", "РЎРїС–РІСЂРѕР±С–С‚РЅРёРєРё",
-        "РњР°С‚РµСЂС–Р°Р»Рё", "РџРѕСЃР»СѓРіРё", "Р—Р°РјРѕРІР»РµРЅРЅСЏ");
+    java.util.List<String> choices = java.util.Arrays.asList("Клієнти", "Співробітники",
+        "Матеріали", "Послуги", "Замовлення");
     javafx.scene.control.ChoiceDialog<String> dialog = new javafx.scene.control.ChoiceDialog<>(
-        "РљР»С–С”РЅС‚Рё", choices);
-    dialog.setTitle("Р•РєСЃРїРѕСЂС‚ РІ Excel");
-    dialog.setHeaderText("Р’РёР±РµСЂС–С‚СЊ, СЏРєС– РґР°РЅС– РІРё С…РѕС‡РµС‚Рµ РµРєСЃРїРѕСЂС‚СѓРІР°С‚Рё:");
-    dialog.setContentText("РўР°Р±Р»РёС†СЏ:");
+        "Клієнти", choices);
+    dialog.setTitle("Експорт в Excel");
+    dialog.setHeaderText("Виберіть, які дані ви хочете експортувати:");
+    dialog.setContentText("Таблиця:");
 
     java.util.Optional<String> result = dialog.showAndWait();
     result.ifPresent(choice -> {
@@ -1100,32 +1100,32 @@ public class MainController {
             java.nio.charset.StandardCharsets.UTF_8)) {
           writer.write('\ufeff'); // BOM for Excel
 
-          if (choice.equals("РљР»С–С”РЅС‚Рё")) {
-            writer.println("ID;Р†Рј'СЏ;РџСЂС–Р·РІРёС‰Рµ;РўРµР»РµС„РѕРЅ;Email");
+          if (choice.equals("Клієнти")) {
+            writer.println("ID;Ім'я;Прізвище;Телефон;Email");
             for (com.mysuperproject.atelier.entity.Client c : clientList) {
               writer.printf("%d;%s;%s;\t%s;%s%n", c.getId(), c.getFirstName(), c.getLastName(),
                   c.getPhoneNumber(), c.getEmail() != null ? c.getEmail() : "");
             }
-          } else if (choice.equals("РЎРїС–РІСЂРѕР±С–С‚РЅРёРєРё")) {
-            writer.println("ID;Р†Рј'СЏ;РџСЂС–Р·РІРёС‰Рµ;РџРѕСЃР°РґР°;Email");
+          } else if (choice.equals("Співробітники")) {
+            writer.println("ID;Ім'я;Прізвище;Посада;Email");
             for (com.mysuperproject.atelier.entity.User e : userList) {
               writer.printf("%d;%s;%s;%s;\t%s%n", e.getId(), e.getFirstName(), e.getLastName(),
                   e.getRole(), e.getEmail());
             }
-          } else if (choice.equals("РњР°С‚РµСЂС–Р°Р»Рё")) {
-            writer.println("ID;РќР°Р·РІР° РјР°С‚РµСЂС–Р°Р»Сѓ;РћРґРёРЅРёС†СЏ РІРёРјС–СЂСѓ;Р¦С–РЅР° Р·Р° РѕРґРёРЅРёС†СЋ");
+          } else if (choice.equals("Матеріали")) {
+            writer.println("ID;Назва матеріалу;Одиниця виміру;Ціна за одиницю");
             for (com.mysuperproject.atelier.entity.Material m : matList) {
               writer.printf("%d;%s;%s;%s%n", m.getId(), m.getMaterialName(), m.getUnit(),
                   m.getPricePerUnit().toString());
             }
-          } else if (choice.equals("РџРѕСЃР»СѓРіРё")) {
-            writer.println("ID;РќР°Р·РІР° РїРѕСЃР»СѓРіРё;РћРїРёСЃ;Р‘Р°Р·РѕРІР° С†С–РЅР°");
+          } else if (choice.equals("Послуги")) {
+            writer.println("ID;Назва послуги;Опис;Базова ціна");
             for (com.mysuperproject.atelier.entity.Service s : srvList) {
               writer.printf("%d;%s;%s;%s%n", s.getId(), s.getServiceName(), s.getDescription(),
                   s.getBasePrice().toString());
             }
-          } else if (choice.equals("Р—Р°РјРѕРІР»РµРЅРЅСЏ")) {
-            writer.println("ID;ID РљР»С–С”РЅС‚Р°;ID РЎРїС–РІСЂРѕР±С–С‚РЅРёРєР°;Р”Р°С‚Р°;РЎС‚Р°С‚СѓСЃ;Р—Р°РіР°Р»СЊРЅР° С†С–РЅР°");
+          } else if (choice.equals("Замовлення")) {
+            writer.println("ID;ID Клієнта;ID Співробітника;Дата;Статус;Загальна ціна");
             for (com.mysuperproject.atelier.entity.Order o : ordList) {
               writer.printf("%d;%d;%d;%s;%s;%s%n", o.getId(), o.getClientId(),
                   o.getAssignedMasterId(), o.getOrderDate().toString(), o.getStatus(),
@@ -1135,10 +1135,10 @@ public class MainController {
         }
         javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
             javafx.scene.control.Alert.AlertType.INFORMATION);
-        alert.setTitle("Р•РєСЃРїРѕСЂС‚ СѓСЃРїС–С€РЅРёР№");
+        alert.setTitle("Експорт успішний");
         alert.setHeaderText(null);
         alert.setContentText(
-            "Р”Р°РЅС– (" + choice + ") СѓСЃРїС–С€РЅРѕ РµРєСЃРїРѕСЂС‚РѕРІР°РЅРѕ РЅР° Р РѕР±РѕС‡РёР№ СЃС‚С–Р» Сѓ С„Р°Р№Р» " + fileName);
+            "Дані (" + choice + ") успішно експортовано на Робочий стіл у файл " + fileName);
         alert.showAndWait();
       } catch (Exception e) {
         e.printStackTrace();
@@ -1148,7 +1148,7 @@ public class MainController {
 
   @FXML
   public void onLogout() {
-    SceneManager.switchScene("/com/mysuperproject/atelier/view/login_view.fxml", "Р’С…С–Рґ РІ СЃРёСЃС‚РµРјСѓ",
+    SceneManager.switchScene("/com/mysuperproject/atelier/view/login_view.fxml", "Вхід в систему",
         400, 600);
   }
 
@@ -1159,10 +1159,10 @@ public class MainController {
     prefs.putBoolean("admin_2fa_setup_done", false);
 
     Alert alert = new Alert(Alert.AlertType.INFORMATION);
-    alert.setTitle("2FA РЎРєРёРЅСѓС‚Рѕ");
+    alert.setTitle("2FA Скинуто");
     alert.setHeaderText(null);
     alert.setContentText(
-        "РќР°Р»Р°С€С‚СѓРІР°РЅРЅСЏ 2FA РґР»СЏ Р°РґРјС–РЅС–СЃС‚СЂР°С‚РѕСЂР° СЃРєРёРЅСѓС‚Рѕ.\nР’Р°СЃ Р±СѓРґРµ РІРёРІРµРґРµРЅРѕ Р· СЃРёСЃС‚РµРјРё. РџСЂРё РЅР°СЃС‚СѓРїРЅРѕРјСѓ РІС…РѕРґС– РІР°Рј Р±СѓРґРµ РїРѕРєР°Р·Р°РЅРѕ СЃРµРєСЂРµС‚РЅРёР№ РєР»СЋС‡ РґР»СЏ РїС–РґРєР»СЋС‡РµРЅРЅСЏ РЅРѕРІРѕРіРѕ РїСЂРёСЃС‚СЂРѕСЋ (С‚РµР»РµС„РѕРЅСѓ).");
+        "Налаштування 2FA для адміністратора скинуто.\nВас буде виведено з системи. При наступному вході вам буде показано секретний ключ для підключення нового пристрою (телефону).");
     alert.showAndWait();
 
     onLogout();

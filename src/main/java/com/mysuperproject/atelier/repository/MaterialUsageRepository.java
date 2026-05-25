@@ -9,7 +9,7 @@ import java.util.Optional;
 
 public class MaterialUsageRepository {
 
-    private final String dbUrl = com.mysuperproject.atelier.util.DbConfig.getDbUrl();
+    private final String dbUrl = "jdbc:sqlite:atelier.db";
 
     public List<MaterialUsage> findByOrderId(Integer orderId) {
         List<MaterialUsage> list = new ArrayList<>();
@@ -22,7 +22,7 @@ public class MaterialUsageRepository {
                 list.add(mapResultSetToMaterialUsage(rs));
             }
         } catch (SQLException e) {
-            System.err.println("РџРѕРјРёР»РєР° РїРѕС€СѓРєСѓ MaterialUsage: " + e.getMessage());
+            System.err.println("Помилка пошуку MaterialUsage: " + e.getMessage());
         }
         return list;
     }
@@ -38,7 +38,7 @@ public class MaterialUsageRepository {
             
             pstmt.executeUpdate();
         } catch (SQLException e) {
-            System.err.println("РџРѕРјРёР»РєР° Р·Р±РµСЂРµР¶РµРЅРЅСЏ MaterialUsage: " + e.getMessage());
+            System.err.println("Помилка збереження MaterialUsage: " + e.getMessage());
         }
         return mu;
     }
@@ -50,7 +50,7 @@ public class MaterialUsageRepository {
             pstmt.setInt(1, orderId);
             pstmt.executeUpdate();
         } catch (SQLException e) {
-            System.err.println("РџРѕРјРёР»РєР° РІРёРґР°Р»РµРЅРЅСЏ MaterialUsage: " + e.getMessage());
+            System.err.println("Помилка видалення MaterialUsage: " + e.getMessage());
         }
     }
 

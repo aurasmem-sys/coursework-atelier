@@ -11,7 +11,7 @@ import java.util.List;
 
 public class OrderItemRepository {
 
-    private final String dbUrl = com.mysuperproject.atelier.util.DbConfig.getDbUrl();
+    private final String dbUrl = "jdbc:sqlite:atelier.db";
 
     public OrderItem save(OrderItem item) {
         String sql = "INSERT INTO order_items(order_id, service_id, quantity, actual_price) VALUES(?,?,?,?)";

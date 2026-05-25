@@ -6,6 +6,9 @@ on:
       - 'v*'
   workflow_dispatch:
 
+env:
+  JAVA_TOOL_OPTIONS: -Dfile.encoding=UTF8
+
 jobs:
   build:
     name: Build on ${{ matrix.os }}

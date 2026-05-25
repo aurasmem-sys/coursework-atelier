@@ -48,7 +48,7 @@ public class LoginController {
                 passwordBox.setManaged(false);
                 mfaBox.setVisible(true);
                 mfaBox.setManaged(true);
-                loginButton.setText("РџС–РґС‚РІРµСЂРґРёС‚Рё РєРѕРґ");
+                loginButton.setText("Підтвердити код");
                 errorLabel.setText("");
                 
                 Preferences prefs = Preferences.userNodeForPackage(LoginController.class);
@@ -56,9 +56,9 @@ public class LoginController {
                 
                 if (!isSetupDone) {
                     errorLabel.setStyle("-fx-text-fill: -color-warning-fg;");
-                    errorLabel.setText("Р—Р‘Р•Р Р•Р–Р†РўР¬ РљР›Р®Р§:\n" + ADMIN_2FA_SECRET + "\n(Р±С–Р»СЊС€Рµ РЅРµ РїРѕРєР°Р¶РµС‚СЊСЃСЏ)");
+                    errorLabel.setText("ЗБЕРЕЖІТЬ КЛЮЧ:\n" + ADMIN_2FA_SECRET + "\n(більше не покажеться)");
                 } else {
-                    mfaInstructionLabel.setText("Р’РІРµРґС–С‚СЊ 6-Р·РЅР°С‡РЅРёР№ РєРѕРґ Р· РґРѕРґР°С‚РєСѓ");
+                    mfaInstructionLabel.setText("Введіть 6-значний код з додатку");
                 }
                 return;
             } else {
@@ -70,7 +70,7 @@ public class LoginController {
 
         if (email.isEmpty() || password.isEmpty()) {
             errorLabel.setStyle("-fx-text-fill: -color-danger-fg;");
-            errorLabel.setText("Р‘СѓРґСЊ Р»Р°СЃРєР°, Р·Р°РїРѕРІРЅС–С‚СЊ РІСЃС– РїРѕР»СЏ.");
+            errorLabel.setText("Будь ласка, заповніть всі поля.");
             return;
         }
 
@@ -89,7 +89,7 @@ public class LoginController {
             errorLabel.setText(e.getMessage());
         } catch (Exception e) {
             errorLabel.setStyle("-fx-text-fill: -color-danger-fg;");
-            errorLabel.setText("РљСЂРёС‚РёС‡РЅР° РїРѕРјРёР»РєР°: " + e.getMessage());
+            errorLabel.setText("Критична помилка: " + e.getMessage());
         }
     }
 
@@ -97,7 +97,7 @@ public class LoginController {
         String codeText = mfaCodeField.getText();
         if (codeText == null || codeText.isEmpty()) {
             errorLabel.setStyle("-fx-text-fill: -color-danger-fg;");
-            errorLabel.setText("Р’РІРµРґС–С‚СЊ РєРѕРґ!");
+            errorLabel.setText("Введіть код!");
             return;
         }
         
@@ -114,25 +114,25 @@ public class LoginController {
                 SceneManager.switchScene("/com/mysuperproject/atelier/view/main_view.fxml", "Atelier Management System (ADMIN)", 900, 700);
             } else {
                 errorLabel.setStyle("-fx-text-fill: -color-danger-fg;");
-                errorLabel.setText("РќРµРІС–СЂРЅРёР№ РєРѕРґ! РЎРїСЂРѕР±СѓР№С‚Рµ С‰Рµ СЂР°Р·.");
+                errorLabel.setText("Невірний код! Спробуйте ще раз.");
             }
         } catch (NumberFormatException e) {
             errorLabel.setStyle("-fx-text-fill: -color-danger-fg;");
-            errorLabel.setText("РљРѕРґ РјР°С” РјС–СЃС‚РёС‚Рё Р»РёС€Рµ С†РёС„СЂРё!");
+            errorLabel.setText("Код має містити лише цифри!");
         } catch (Exception e) {
             errorLabel.setStyle("-fx-text-fill: -color-danger-fg;");
-            errorLabel.setText("РљСЂРёС‚РёС‡РЅР° РїРѕРјРёР»РєР°: " + e.getMessage());
+            errorLabel.setText("Критична помилка: " + e.getMessage());
         }
     }
 
     @FXML
     public void onGoToRegister() {
-        SceneManager.switchScene("/com/mysuperproject/atelier/view/register_view.fxml", "Р РµС”СЃС‚СЂР°С†С–СЏ", 400, 550);
+        SceneManager.switchScene("/com/mysuperproject/atelier/view/register_view.fxml", "Реєстрація", 400, 550);
     }
     
     @FXML
     public void onGoToClientPortal() {
-        SceneManager.switchScene("/com/mysuperproject/atelier/view/client_portal.fxml", "РџРѕСЂС‚Р°Р» РєР»С–С”РЅС‚Р°", 800, 600);
+        SceneManager.switchScene("/com/mysuperproject/atelier/view/client_portal.fxml", "Портал клієнта", 800, 600);
     }
     
     @FXML
