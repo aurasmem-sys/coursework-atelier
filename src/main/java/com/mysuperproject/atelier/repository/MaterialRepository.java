@@ -1,4 +1,4 @@
-package com.mysuperproject.atelier.repository;
+﻿package com.mysuperproject.atelier.repository;
 
 import com.mysuperproject.atelier.entity.Material;
 import java.sql.Connection;
@@ -13,7 +13,7 @@ import java.util.Optional;
 
 public class MaterialRepository implements Dao<Integer, Material> {
 
-  private final String dbUrl = "jdbc:sqlite:atelier.db";
+  private final String dbUrl = com.mysuperproject.atelier.util.DbConfig.getDbUrl();
 
   @Override
   public boolean delete(Integer id) {

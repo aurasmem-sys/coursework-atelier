@@ -1,4 +1,4 @@
-package com.mysuperproject.atelier.repository;
+﻿package com.mysuperproject.atelier.repository;
 
 import com.mysuperproject.atelier.entity.MeasurementSet;
 import java.sql.Connection;
@@ -14,7 +14,7 @@ import java.util.Optional;
 
 public class MeasurementSetRepository implements Dao<Integer, MeasurementSet> {
 
-  private final String dbUrl = "jdbc:sqlite:atelier.db";
+  private final String dbUrl = com.mysuperproject.atelier.util.DbConfig.getDbUrl();
 
   @Override
   public Optional<MeasurementSet> findById(Integer id) {
@@ -27,7 +27,7 @@ public class MeasurementSetRepository implements Dao<Integer, MeasurementSet> {
         return Optional.of(mapResultSetToMeasurementSet(rs));
       }
     } catch (SQLException e) {
-      System.err.println("Помилка пошуку мірок за ID: " + e.getMessage());
+      System.err.println("РџРѕРјРёР»РєР° РїРѕС€СѓРєСѓ РјС–СЂРѕРє Р·Р° ID: " + e.getMessage());
     }
     return Optional.empty();
   }
@@ -42,7 +42,7 @@ public class MeasurementSetRepository implements Dao<Integer, MeasurementSet> {
         return Optional.of(mapResultSetToMeasurementSet(rs));
       }
     } catch (SQLException e) {
-      System.err.println("Помилка пошуку мірок за ClientID: " + e.getMessage());
+      System.err.println("РџРѕРјРёР»РєР° РїРѕС€СѓРєСѓ РјС–СЂРѕРє Р·Р° ClientID: " + e.getMessage());
     }
     return Optional.empty();
   }
@@ -58,7 +58,7 @@ public class MeasurementSetRepository implements Dao<Integer, MeasurementSet> {
         list.add(mapResultSetToMeasurementSet(rs));
       }
     } catch (SQLException e) {
-      System.err.println("Помилка отримання списку мірок: " + e.getMessage());
+      System.err.println("РџРѕРјРёР»РєР° РѕС‚СЂРёРјР°РЅРЅСЏ СЃРїРёСЃРєСѓ РјС–СЂРѕРє: " + e.getMessage());
     }
     return list;
   }
@@ -90,7 +90,7 @@ public class MeasurementSetRepository implements Dao<Integer, MeasurementSet> {
         }
       }
     } catch (SQLException e) {
-      System.err.println("Помилка збереження мірок: " + e.getMessage());
+      System.err.println("РџРѕРјРёР»РєР° Р·Р±РµСЂРµР¶РµРЅРЅСЏ РјС–СЂРѕРє: " + e.getMessage());
     }
     return ms;
   }
@@ -110,7 +110,7 @@ public class MeasurementSetRepository implements Dao<Integer, MeasurementSet> {
 
       return pstmt.executeUpdate() > 0;
     } catch (SQLException e) {
-      System.err.println("Помилка оновлення мірок: " + e.getMessage());
+      System.err.println("РџРѕРјРёР»РєР° РѕРЅРѕРІР»РµРЅРЅСЏ РјС–СЂРѕРє: " + e.getMessage());
     }
     return false;
   }
@@ -123,7 +123,7 @@ public class MeasurementSetRepository implements Dao<Integer, MeasurementSet> {
       pstmt.setInt(1, id);
       return pstmt.executeUpdate() > 0;
     } catch (SQLException e) {
-      System.err.println("Помилка видалення мірок: " + e.getMessage());
+      System.err.println("РџРѕРјРёР»РєР° РІРёРґР°Р»РµРЅРЅСЏ РјС–СЂРѕРє: " + e.getMessage());
     }
     return false;
   }
