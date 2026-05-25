@@ -14,7 +14,7 @@ import java.util.Optional;
 
 public class MeasurementSetRepository implements Dao<Integer, MeasurementSet> {
 
-  private final String dbUrl = "jdbc:sqlite:atelier.db";
+  private final String dbUrl = com.mysuperproject.atelier.util.DbConfig.getDbUrl();
 
   @Override
   public Optional<MeasurementSet> findById(Integer id) {

@@ -9,7 +9,7 @@ import java.util.Optional;
 
 public class MaterialUsageRepository {
 
-    private final String dbUrl = "jdbc:sqlite:atelier.db";
+    private final String dbUrl = com.mysuperproject.atelier.util.DbConfig.getDbUrl();
 
     public List<MaterialUsage> findByOrderId(Integer orderId) {
         List<MaterialUsage> list = new ArrayList<>();
