@@ -27,9 +27,9 @@ public class ClientPortalController {
 
     @FXML
     public void initialize() {
-        welcomeLabel.setText("Портал для клієнтів (без авторизації)");
+        welcomeLabel.setText("РџРѕСЂС‚Р°Р» РґР»СЏ РєР»С–С”РЅС‚С–РІ (Р±РµР· Р°РІС‚РѕСЂРёР·Р°С†С–С—)");
         
-        Label noOrdersLabel = new Label("Введіть ваш номер телефону вище та натисніть 'Знайти мої замовлення'.");
+        Label noOrdersLabel = new Label("Р’РІРµРґС–С‚СЊ РІР°С€ РЅРѕРјРµСЂ С‚РµР»РµС„РѕРЅСѓ РІРёС‰Рµ С‚Р° РЅР°С‚РёСЃРЅС–С‚СЊ 'Р—РЅР°Р№С‚Рё РјРѕС— Р·Р°РјРѕРІР»РµРЅРЅСЏ'.");
         noOrdersLabel.setStyle("-fx-text-fill: -color-fg-muted;");
         ordersContainer.getChildren().add(noOrdersLabel);
     }
@@ -38,7 +38,7 @@ public class ClientPortalController {
     public void onSearchOrders() {
         String phone = phoneSearchField.getText();
         if (phone == null || phone.trim().isEmpty()) {
-            showAlert(Alert.AlertType.WARNING, "Помилка", "Будь ласка, введіть номер телефону.");
+            showAlert(Alert.AlertType.WARNING, "РџРѕРјРёР»РєР°", "Р‘СѓРґСЊ Р»Р°СЃРєР°, РІРІРµРґС–С‚СЊ РЅРѕРјРµСЂ С‚РµР»РµС„РѕРЅСѓ.");
             return;
         }
 
@@ -48,10 +48,10 @@ public class ClientPortalController {
                 .findFirst().orElse(null);
 
         if (currentClient != null) {
-            welcomeLabel.setText("Вітаємо, " + currentClient.getFirstName() + "!");
+            welcomeLabel.setText("Р’С–С‚Р°С”РјРѕ, " + currentClient.getFirstName() + "!");
             loadClientOrders(currentClient.getId());
         } else {
-            showAlert(Alert.AlertType.INFORMATION, "Клієнта не знайдено", "Замовлень для такого номера телефону не знайдено.");
+            showAlert(Alert.AlertType.INFORMATION, "РљР»С–С”РЅС‚Р° РЅРµ Р·РЅР°Р№РґРµРЅРѕ", "Р—Р°РјРѕРІР»РµРЅСЊ РґР»СЏ С‚Р°РєРѕРіРѕ РЅРѕРјРµСЂР° С‚РµР»РµС„РѕРЅСѓ РЅРµ Р·РЅР°Р№РґРµРЅРѕ.");
             ordersContainer.getChildren().clear();
         }
     }
@@ -59,20 +59,20 @@ public class ClientPortalController {
     @FXML
     public void onBookConsultation() {
         if (currentClient == null) {
-            // Створюємо тимчасового клієнта, якщо номера немає в базі
+            // РЎС‚РІРѕСЂСЋС”РјРѕ С‚РёРјС‡Р°СЃРѕРІРѕРіРѕ РєР»С–С”РЅС‚Р°, СЏРєС‰Рѕ РЅРѕРјРµСЂР° РЅРµРјР°С” РІ Р±Р°Р·С–
             String phone = phoneSearchField.getText();
             if (phone == null || phone.trim().isEmpty()) {
-                showAlert(Alert.AlertType.WARNING, "Помилка", "Щоб записатися на консультацію, введіть ваш номер телефону.");
+                showAlert(Alert.AlertType.WARNING, "РџРѕРјРёР»РєР°", "Р©РѕР± Р·Р°РїРёСЃР°С‚РёСЃСЏ РЅР° РєРѕРЅСЃСѓР»СЊС‚Р°С†С–СЋ, РІРІРµРґС–С‚СЊ РІР°С€ РЅРѕРјРµСЂ С‚РµР»РµС„РѕРЅСѓ.");
                 return;
             }
             ClientRepository clientRepo = new ClientRepository();
             Client newClient = Client.builder()
-                .firstName("Новий клієнт")
+                .firstName("РќРѕРІРёР№ РєР»С–С”РЅС‚")
                 .lastName("-")
                 .phoneNumber(phone)
                 .build();
             clientRepo.save(newClient);
-            // Шукаємо його знову щоб отримати ID
+            // РЁСѓРєР°С”РјРѕ Р№РѕРіРѕ Р·РЅРѕРІСѓ С‰РѕР± РѕС‚СЂРёРјР°С‚Рё ID
             currentClient = clientRepo.findAll().stream()
                 .filter(c -> phone.equals(c.getPhoneNumber()))
                 .findFirst().orElse(null);
@@ -80,25 +80,25 @@ public class ClientPortalController {
         
         OrderRepository orderRepo = new OrderRepository();
         
-        // Перевірка на наявність уже існуючої заявки
+        // РџРµСЂРµРІС–СЂРєР° РЅР° РЅР°СЏРІРЅС–СЃС‚СЊ СѓР¶Рµ С–СЃРЅСѓСЋС‡РѕС— Р·Р°СЏРІРєРё
         boolean hasPending = orderRepo.findAll().stream()
             .anyMatch(o -> o.getClientId() == currentClient.getId() && o.getStatus().equals("NEW") && o.getTotalPrice().compareTo(BigDecimal.ZERO) == 0);
             
         if (hasPending) {
-            showAlert(Alert.AlertType.WARNING, "Зачекайте", "У вас вже є активна заявка на консультацію. Будь ласка, зачекайте поки ми зв'яжемося з вами.");
+            showAlert(Alert.AlertType.WARNING, "Р—Р°С‡РµРєР°Р№С‚Рµ", "РЈ РІР°СЃ РІР¶Рµ С” Р°РєС‚РёРІРЅР° Р·Р°СЏРІРєР° РЅР° РєРѕРЅСЃСѓР»СЊС‚Р°С†С–СЋ. Р‘СѓРґСЊ Р»Р°СЃРєР°, Р·Р°С‡РµРєР°Р№С‚Рµ РїРѕРєРё РјРё Р·РІ'СЏР¶РµРјРѕСЃСЏ Р· РІР°РјРё.");
             return;
         }
 
         Order consultation = Order.builder()
             .clientId(currentClient.getId())
             .orderDate(LocalDateTime.now())
-            .status("NEW") // Статус для адміністратора
+            .status("NEW") // РЎС‚Р°С‚СѓСЃ РґР»СЏ Р°РґРјС–РЅС–СЃС‚СЂР°С‚РѕСЂР°
             .totalPrice(BigDecimal.ZERO)
-            .notes("Запис на консультацію через портал клієнта")
+            .notes("Р—Р°РїРёСЃ РЅР° РєРѕРЅСЃСѓР»СЊС‚Р°С†С–СЋ С‡РµСЂРµР· РїРѕСЂС‚Р°Р» РєР»С–С”РЅС‚Р°")
             .build();
             
         orderRepo.save(consultation);
-        showAlert(Alert.AlertType.INFORMATION, "Успіх!", "Вашу заявку на консультацію прийнято. Ми зв'яжемося з вами найближчим часом.");
+        showAlert(Alert.AlertType.INFORMATION, "РЈСЃРїС–С…!", "Р’Р°С€Сѓ Р·Р°СЏРІРєСѓ РЅР° РєРѕРЅСЃСѓР»СЊС‚Р°С†С–СЋ РїСЂРёР№РЅСЏС‚Рѕ. РњРё Р·РІ'СЏР¶РµРјРѕСЃСЏ Р· РІР°РјРё РЅР°Р№Р±Р»РёР¶С‡РёРј С‡Р°СЃРѕРј.");
         loadClientOrders(currentClient.getId());
     }
 
@@ -118,18 +118,18 @@ public class ClientPortalController {
                 .toList();
                 
         if (clientOrders.isEmpty()) {
-            Label noOrdersLabel = new Label("У вас поки немає активних замовлень.");
+            Label noOrdersLabel = new Label("РЈ РІР°СЃ РїРѕРєРё РЅРµРјР°С” Р°РєС‚РёРІРЅРёС… Р·Р°РјРѕРІР»РµРЅСЊ.");
             noOrdersLabel.setStyle("-fx-text-fill: -color-fg-muted;");
             ordersContainer.getChildren().add(noOrdersLabel);
             return;
         }
         
         java.util.Map<String, String> statusMap = new java.util.HashMap<>();
-        statusMap.put("NEW", "НОВИЙ");
-        statusMap.put("IN_PROGRESS", "В ПРОЦЕСІ");
-        statusMap.put("FITTING", "ПРИМІРКА");
-        statusMap.put("READY", "ГОТОВО");
-        statusMap.put("DELIVERED", "ВИДАНО");
+        statusMap.put("NEW", "РќРћР’РР™");
+        statusMap.put("IN_PROGRESS", "Р’ РџР РћР¦Р•РЎР†");
+        statusMap.put("FITTING", "РџР РРњР†Р РљРђ");
+        statusMap.put("READY", "Р“РћРўРћР’Рћ");
+        statusMap.put("DELIVERED", "Р’РР”РђРќРћ");
         
         for (Order order : clientOrders) {
             VBox orderBox = new VBox(10);
@@ -138,7 +138,7 @@ public class ClientPortalController {
             HBox headerBox = new HBox(10);
             headerBox.setAlignment(Pos.CENTER_LEFT);
             
-            Label titleLabel = new Label("Замовлення №" + order.getId());
+            Label titleLabel = new Label("Р—Р°РјРѕРІР»РµРЅРЅСЏ в„–" + order.getId());
             titleLabel.setStyle("-fx-font-weight: bold; -fx-text-fill: -color-fg-default;");
             
             Region spacer = new Region();
@@ -146,7 +146,7 @@ public class ClientPortalController {
             
             String localizedStatus = statusMap.getOrDefault(order.getStatus(), order.getStatus());
             Label statusLabel = new Label(localizedStatus);
-            // Колір статусу залежить від тексту
+            // РљРѕР»С–СЂ СЃС‚Р°С‚СѓСЃСѓ Р·Р°Р»РµР¶РёС‚СЊ РІС–Рґ С‚РµРєСЃС‚Сѓ
             if ("READY".equalsIgnoreCase(order.getStatus()) || "DELIVERED".equalsIgnoreCase(order.getStatus())) {
                 statusLabel.setStyle("-fx-background-color: -color-success-emphasis; -fx-text-fill: white; -fx-padding: 3 8 3 8; -fx-background-radius: 10;");
             } else if ("IN_PROGRESS".equalsIgnoreCase(order.getStatus()) || "FITTING".equalsIgnoreCase(order.getStatus())) {
@@ -157,10 +157,10 @@ public class ClientPortalController {
             
             headerBox.getChildren().addAll(titleLabel, spacer, statusLabel);
             
-            Label dateLabel = new Label("Дата оформлення: " + (order.getOrderDate() != null ? order.getOrderDate().toString() : "Невідомо"));
+            Label dateLabel = new Label("Р”Р°С‚Р° РѕС„РѕСЂРјР»РµРЅРЅСЏ: " + (order.getOrderDate() != null ? order.getOrderDate().toString() : "РќРµРІС–РґРѕРјРѕ"));
             dateLabel.setStyle("-fx-text-fill: -color-fg-muted;");
             
-            Label priceLabel = new Label("Сума: " + order.getTotalPrice() + " грн");
+            Label priceLabel = new Label("РЎСѓРјР°: " + order.getTotalPrice() + " РіСЂРЅ");
             priceLabel.setStyle("-fx-text-fill: -color-fg-default; -fx-font-weight: bold;");
             
             orderBox.getChildren().addAll(headerBox, dateLabel, priceLabel);
@@ -171,7 +171,7 @@ public class ClientPortalController {
     @FXML
     public void onLogout() {
         UserSession.setCurrentClient(null);
-        SceneManager.switchScene("/com/mysuperproject/atelier/view/login_view.fxml", "Вхід в систему", 400, 600);
+        SceneManager.switchScene("/com/mysuperproject/atelier/view/login_view.fxml", "Р’С…С–Рґ РІ СЃРёСЃС‚РµРјСѓ", 400, 600);
     }
     
     @FXML

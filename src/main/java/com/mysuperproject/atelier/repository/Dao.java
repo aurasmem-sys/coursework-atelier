@@ -1,4 +1,4 @@
-﻿package com.mysuperproject.atelier.repository;
+package com.mysuperproject.atelier.repository;
 
 import java.util.List;
 import java.util.Optional;

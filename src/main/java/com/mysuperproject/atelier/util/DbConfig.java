@@ -1,4 +1,4 @@
-﻿package com.mysuperproject.atelier.util;
+package com.mysuperproject.atelier.util;
 
 import java.io.File;
 import java.io.InputStream;
