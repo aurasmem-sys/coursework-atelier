@@ -3,8 +3,8 @@ name: Build Installers and Release
 on:
   push:
     tags:
-      - 'v*' # Спрацьовуватиме при пуші тегів, наприклад v1.0.0
-  workflow_dispatch: # Дозволяє запускати скрипт вручну з сайту GitHub
+      - 'v*'
+  workflow_dispatch:
 
 jobs:
   build:
@@ -41,12 +41,33 @@ jobs:
           mkdir jpackage-input
           cp target/*-fat.jar jpackage-input/app.jar
 
+      - name: Generate Icon (Windows)
+        if: matrix.os == 'windows-latest'
+        run: magick src/main/resources/images/icon.png -define icon:auto-resize=256,128,64,48,32,16 icon.ico
+
+      - name: Generate Icon (macOS)
+        if: matrix.os == 'macos-latest'
+        run: |
+          mkdir MyIcon.iconset
+          sips -z 16 16     src/main/resources/images/icon.png --out MyIcon.iconset/icon_16x16.png
+          sips -z 32 32     src/main/resources/images/icon.png --out MyIcon.iconset/icon_16x16@2x.png
+          sips -z 32 32     src/main/resources/images/icon.png --out MyIcon.iconset/icon_32x32.png
+          sips -z 64 64     src/main/resources/images/icon.png --out MyIcon.iconset/icon_32x32@2x.png
+          sips -z 128 128   src/main/resources/images/icon.png --out MyIcon.iconset/icon_128x128.png
+          sips -z 256 256   src/main/resources/images/icon.png --out MyIcon.iconset/icon_128x128@2x.png
+          sips -z 256 256   src/main/resources/images/icon.png --out MyIcon.iconset/icon_256x256.png
+          sips -z 512 512   src/main/resources/images/icon.png --out MyIcon.iconset/icon_256x256@2x.png
+          sips -z 512 512   src/main/resources/images/icon.png --out MyIcon.iconset/icon_512x512.png
+          sips -z 1024 1024 src/main/resources/images/icon.png --out MyIcon.iconset/icon_512x512@2x.png
+          iconutil -c icns MyIcon.iconset -o icon.icns
+
       - name: Build Installer (Windows)
         if: matrix.os == 'windows-latest'
         run: >
           jpackage --type msi --name AtelierSystem 
           --input jpackage-input --main-jar app.jar 
           --main-class com.mysuperproject.atelier.Launcher 
+          --icon icon.ico
           --win-shortcut --win-menu --app-version 1.0.0
 
       - name: Build Installer (Linux)
@@ -55,6 +76,7 @@ jobs:
           jpackage --type deb --name ateliersystem 
           --input jpackage-input --main-jar app.jar 
           --main-class com.mysuperproject.atelier.Launcher 
+          --icon src/main/resources/images/icon.png
           --linux-shortcut --app-version 1.0.0
 
       - name: Build Installer (macOS)
@@ -63,6 +85,7 @@ jobs:
           jpackage --type dmg --name AtelierSystem 
           --input jpackage-input --main-jar app.jar 
           --main-class com.mysuperproject.atelier.Launcher 
+          --icon icon.icns
           --app-version 1.0.0
 
       - name: Upload Artifact
@@ -76,7 +99,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    # Створювати реліз тільки якщо це пуш тегу v*
     if: startsWith(github.ref, 'refs/tags/v')
     steps:
       - name: Download all artifacts
@@ -87,8 +109,20 @@ jobs:
       - name: Create Release
         uses: softprops/action-gh-release@v1
         with:
+          body: |
+            ## Зміни у версії ${{ github.ref_name }}
+            
+            Фінальна версія системи для управління ательє.
+            
+            ### Завантаження інсталяторів:
+            
+            | Операційна система | Файл інсталятора |
+            |---|---|
+            | Windows 10/11 | `*.msi` |
+            | macOS 12+ | `*.dmg` |
+            | Ubuntu/Debian | `*.deb` |
+            
           files: |
             artifacts/installer-windows-latest/*.msi
             artifacts/installer-ubuntu-latest/*.deb
             artifacts/installer-macos-latest/*.dmg
-          generate_release_notes: true
